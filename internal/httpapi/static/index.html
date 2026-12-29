@@ -46,7 +46,7 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <label>Diet</label><select name="diet"><option value="vegetarian">Vegetarian</option>
 <option value="non_vegetarian">Non-vegetarian</option><option value="eggetarian">Eggetarian</option><option value="vegan">Vegan</option></select>
 <label>Your state (meals from your area)</label><select name="state" id="state"><option value="">Pan-India</option></select>
-<label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
+<label><input type="checkbox" name="pcos" style="width:auto"> PCOD/PCOS guidance</label><label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
 <button id="btn">Build my plan</button>
 <p class="muted" style="font-size:13px">No account. Plans are stored anonymously on this server only.</p>
 </form></section>
@@ -61,7 +61,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 f.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';btn.disabled=true;btn.textContent='Planning…';
  const d=new FormData(f);const body={age_years:+d.get('age_years'),height_cm:+d.get('height_cm'),
  current_weight_kg:+d.get('current_weight_kg'),goal_weight_kg:+d.get('goal_weight_kg'),activity:d.get('activity'),
- cycle_day:+d.get('cycle_day'),cycle_length:+d.get('cycle_length'),diet:d.get('diet'),state:d.get('state'),
+ cycle_day:+d.get('cycle_day'),cycle_length:+d.get('cycle_length'),diet:d.get('diet'),state:d.get('state'),pcos:!!d.get('pcos'),
  cravings:d.get('cravings').split(',').map(s=>s.trim()).filter(Boolean)};
  try{const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong');render(j);}
@@ -84,6 +84,9 @@ function render(rec){const p=rec.plan,g=p.guide;
  ${(p.warnings||[]).map(w=>'<div class="warn">⚠️ '+esc(w)+'</div>').join('')}
  <h2>Focus this phase</h2><p>${g.focus_nutrients.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')}</p>
  <p class="muted">Eat more: ${g.eat_more.map(esc).join(' · ')}</p>
+ ${p.pcos_guide?`<h2>${esc(p.pcos_guide.headline)}</h2><p>${p.pcos_guide.favour.map(esc).join(' · ')}</p><p class="muted">${esc(p.pcos_guide.note)}</p>`:''}
+ <h2>7-day chart</h2>${(p.week_plan||[]).map(d=>`<div class="meal"><h3>Day ${d.day} · ${esc(d.phase)}</h3><p class="muted">Fruit: ${esc(d.fruit_of_the_day)} · ${esc(d.nutrient_focus)}</p><ul>${d.meals.map(m=>'<li><b>'+esc(m.name)+'</b>: '+esc(m.items[0])+' ('+m.calories+' kcal)</li>').join('')}</ul></div>`).join('')}
+ <h2>Nutrients from food</h2>${(p.nutrient_guide||[]).map(n=>`<p><b>${esc(n.name)}</b> · ${esc(n.rda_women)} — ${esc(n.indian_food_sources.join(', '))}</p>`).join('')}
  <h2>Today's meals</h2>
  ${p.meals.map(m=>`<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.protein_g}g protein</h3>
    <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p class="muted">${esc(m.why)}</p>

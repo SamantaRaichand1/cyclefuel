@@ -64,6 +64,7 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <option value="non_vegetarian">Non-vegetarian</option><option value="eggetarian">Eggetarian</option><option value="vegan">Vegan</option></select>
 <label>Your state (meals from your area)</label><select name="state" id="state"><option value="">Pan-India</option></select>
 <label>Waist (cm, optional)</label><input name="waist_cm" type="number" step="0.1" placeholder="optional">
+<label><input type="checkbox" name="pcos" style="width:auto"> I have PCOD/PCOS — add PCOS-friendly guidance</label>
 <label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
 <button id="btn">Build my plan</button>
 <p class="muted" style="font-size:13px">Free, no account. Your plan is calculated entirely in your browser — nothing you enter is sent or stored anywhere.</p>
@@ -78,6 +79,7 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 </main>
 <footer><p id="disc">General nutrition education only — not medical advice. If you are pregnant, breastfeeding, have PCOS/endometriosis, diabetes, or an eating-disorder history, please talk to a doctor or registered dietitian first.</p>
 <p>Built with ICMR-NIN reference data (RDA 2020, Dietary Guidelines 2024, My Plate), IFCT 2017 and NFHS-5 context. Open source: <a href="https://github.com/SamantaRaichand1/cyclefuel">github.com/SamantaRaichand1/cyclefuel</a></p></footer>
+<script src="extra.js"></script>
 <script src="app.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
