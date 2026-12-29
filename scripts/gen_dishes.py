@@ -525,6 +525,31 @@ EXTRA2 = {
 }
 for k, v in EXTRA2.items():
     EXTRA.setdefault(k, []).extend(v)
+
+EXTRA3 = {
+ ("bengal-odisha","breakfast"):["Chakuli Pitha|ଚକୁଳି ପିଠା|rice-urad batter, dalma/santula side|thin Odia pancake with dalma|protein, folate|v"],
+ ("bengal-odisha","lunch"):["Dhokar Dalna|ধোকার ডালনা|chana dal cakes, tomato-ginger gravy|steamed dal cakes simmered in gravy|protein, iron, folate|v","Shorshe Ilish|শর্ষে ইলিশ|hilsa, mustard paste, green chilli, mustard oil|mustard hilsa, measured rice|omega-3, B12, vit D|n","Saga Bhaja|ଶାଗ ଭଜା|leafy greens, garlic, panch phutana|quick greens stir-fry, dal-rice|iron, folate, calcium, vit A/K|v"],
+ ("northeast","breakfast"):["Zan (Arunachal)|zan|millet/barley flour, chutney, fermented soy|thick millet porridge breakfast|fibre, magnesium, slow energy|v","Khura (Arunachal)|khura|buckwheat/millet flour|savoury buckwheat pancake|fibre, magnesium, protein|v","Pumaloi (Meghalaya)|pumaloi|powdered rice|steamed Khasi rice cake with tea|energy, low fat|v","Sel Roti (Sikkim)|सेलरोटी|rice flour batter, milk drop, sugar drop|ring-shaped festival bread, 1 piece|energy|vd"],
+ ("northeast","lunch"):["Galho (Nagaland)|galho|rice, vegetables, greens, ginger, chilli|one-pot soupy rice-greens|fibre, folate, hydration|v","Mui Borok (Tripura)|মুই বোরোক|rice, vegetables, bamboo shoot, berma fermented fish|boiled Mui Borok thali, no oil|protein, calcium, fibre|n","Gudok (Tripura)|গুদক|bamboo shoot, jackfruit, potato, beans, garlic|boiled coarse-mash gudok|fibre, potassium, folate|v","Kinema Curry (Sikkim)|किनेमा|fermented soybean, onion, tomato, turmeric|kinema curry with rice|protein, iron, calcium, fermented|v","Patot Diya Maas (Assam)|পাতত দিয়া মাছ|fish, mustard, ginger, banana leaf|leaf-wrapped steamed fish, rice|omega-3, B12, protein|n","Tungrymbai (Meghalaya)|tungrymbai|fermented soybean, black sesame|Khasi fermented-soy curry, rice|protein, iron, calcium|v"],
+ ("northeast","dinner"):["Dohneiiong (Meghalaya)|dohneiiong|pork, black sesame paste, onion, chilli|dark sesame pork curry, measured rice|protein, calcium, iron, B12|n"],
+ ("himalayan","breakfast"):["Noon Chai + Girda|نون چائے گردہ|green tea, milk, salt; girda bread|pink salted noon chai + girda (salt caution)|calcium, hydration|vd","Harissa (Kashmir)|ہریسہ|mutton, rice, spices|slow-pounded winter harissa, small bowl|protein, iron, B12|n","Khambir + Gur Gur Cha (Ladakh)|ཁམ་བིར|whole-wheat khambir, butter tea|khambir with gur gur cha (salt caution)|fibre, energy, calcium|vd"],
+ ("himalayan","snack"):["Nadru Monje|ندرو مونجے|lotus stem, besan batter, spices|crisp lotus-stem fritters, small plate|fibre, potassium, protein|v"],
+ ("north-plains","breakfast"):["Babru (Himachal)|बाबरू|wheat flour, black gram paste, spices|urad-stuffed Himachali babru, dahi side|protein, iron, folate|vd","Aktori (Lahaul-Spiti)|अक्तोरी|buckwheat flour, wheat, milk, jaggery drop|buckwheat pancake-cake, warm|protein, calcium, niacin|vd"],
+ ("north-plains","snack"):["Hara Cholia|हरा छोलिया|fresh green chickpeas, salt, spices|roasted/stir-fried green chickpeas|protein, iron, folate|v"],
+ ("up-uttarakhand","lunch"):["Dubuk (Kumaon)|डुबुक|ground bhatt/gahat, spices, mustard oil|thick ground-pulse dubuk with rice|protein, iron, calcium|v"],
+ ("up-uttarakhand","snack"):["Jhangora ki Kheer (small)|झंगोरा की खीर|barnyard millet, milk, jaggery, cardamom|small katori millet kheer|calcium, protein, iron|vd"],
+ ("bihar-jharkhand","dinner"):["Ahuna / Champaran Mutton (home)|अहुना मटन|mutton, mustard oil, whole garlic, onion|handi slow mutton, roti/rice, salad|protein, iron, B12, niacin|n"],
+ ("rajasthan","snack"):["Mirchi Vada (1)|मिर्ची वड़ा|large green chilli, potato, besan|one Jodhpur mirchi vada, chutney|vit A, protein, iron|v"],
+ ("rajasthan","lunch"):["Pitod ki Sabzi|पितोड़ की सब्ज़ी|besan, curd, turmeric, spices|besan diamonds in curd gravy + roti|protein, calcium, folate|vd","Haldi ki Sabzi|हल्दी की सब्ज़ी|fresh turmeric, curd, peas, ghee drop|winter haldi sabzi + bajra roti|iron, calcium, vit A|vd"],
+ ("gujarat","snack"):["Khandvi|ખાંડવી|besan, buttermilk, mustard, coconut|rolled khandvi spirals, tempered|protein, calcium, folate|vd","Patra|પાતરા|colocasia leaves, besan, tamarind, sesame|steamed patra rolls, tempered|iron, calcium, folate, vit A|v","Khichu|ખીચું|rice flour, cumin, green chilli, oil drop|soft warm khichu, pickle masala|iron, folate|v"],
+ ("central","breakfast"):["Bore Basi (Chhattisgarh)|बोरे बासी|cooked rice, buttermilk, onion, pickle|fermented rice breakfast, cool|iron, calcium, folate, fermented|vd"],
+ ("central","lunch"):["Chakki ki Shaak (Malwa)|चक्की की शाक|wheat gluten, tomato/curd gravy, spices|steamed chakki pieces curried + roti|protein, calcium, iron|vd","Paniya (Mandu)|पानिया|maize flour, palash/banana leaf, dal side|leaf-wrapped ember-baked maize bread|iron, niacin, folate|v","Aamat (Chhattisgarh)|आमट|mixed vegetables, bamboo shoot, tamarind, garlic|thin sour aamat stew + rice|vit A, iron, folate|v"],
+ ("maharashtra-goa","lunch"):["Khatkhate (Goa)|खटखटे|mixed vegetables, toor dal, coconut, kokum|Goan Saraswat veg-dal coconut stew|protein, iron, folate, vit A|v"],
+ ("maharashtra-goa","snack"):["Puran Poli (half)|पुरण पोळी|chana dal, jaggery, wheat, cardamom|half puran poli, ghee drop|protein, iron, folate|vd","Bebinca (small slice, Goa)|बेबिंका|coconut milk, egg yolk, sugar, flour|layered bebinca, small slice treat|calcium, B12, vit A|e"],
+ ("maharashtra-goa","dinner"):["Kombdi Vade (Malvan)|कोंबडी वडे|chicken, Malvani masala, coconut, rice vade|Malvani chicken curry + vade + solkadhi|protein, iron, B12, niacin|n"],
+}
+for k, v in EXTRA3.items():
+    EXTRA.setdefault(k, []).extend(v)
 for (rid, slot), extra in EXTRA.items():
     D[rid][slot].extend(extra)
 

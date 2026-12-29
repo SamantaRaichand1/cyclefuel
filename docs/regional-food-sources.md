@@ -47,3 +47,31 @@ variables — the app therefore always shows a ±25% range, not a single
 - Indian food calorie & protein calculator (IFCT 2017) — https://groteins.com/indian-food-calorie-calculator.html
 - Calories in Indian foods, NIN serving table + IFCT — https://vitaroxi.com/blog/calories-in-indian-foods/
 - Food calorie chart (IFCT 2017 + USDA) — https://caloriecal.io/calories
+
+## Region-wise sources consulted for v0.4 (food blogs / cuisine guides)
+- Punjab/Haryana/Himachal: https://www.rachnakar.com/traditional-indian-breakfast-1-how-does-india-start-its-day/ · https://www.bharatsangraha.com/regions/haryana-bangar/dishes · https://indialegacy.in/indian-food/sarson-da-saag-makki-di-roti-punjab/
+- UP/Uttarakhand: https://travelandleisureasia.com/in/dining/food/iconic-dishes-of-uttar-pradesh-that-are-a-must-try-bedami-poori-petha-kebabs/ · https://meridevbhoomi.com/blog/uttarakhand-famous-food · https://uttarakhandhub.com/food · https://www.beautyofbharat.com/blog/famous-food-of-uttarakhand
+- Bihar/Jharkhand: https://www.tasteatlas.com/best-rated-dishes-in-bihar · https://bhartisanskriti.com/famous/bihari-cuisines-20-must-try-foods-for-every-traveller/ · https://www.slurrp.com/article/ms-dhoni-ipl-retirement-7-jharkhand-dishes-to-celebrate-thalas-ranchi-roots-1795001502372 · https://blog.swiggy.com/food/jamshedpur-famous-food/
+- Rajasthan: https://indialegacy.in/indian-food/rajasthani-food-dishes-history/ · https://rajasthan.life/stories/rajasthani-food-guide/ · https://www.rajasthanluxurytours.com/journal/rajasthani-thali-guide/
+- Gujarat: https://thakarkitchen.com/blogs/journal/gujarati-dishes-list · https://www.cuisineindiasociety.in/food-of-gujarat-from-dhokla-to-undhiyu-a-complete-guide/ · https://www.masalavoice.com/glossary/gujarati
+- MP/Chhattisgarh: https://www.khargone.com/food-guide · https://www.beautyofbharat.com/blog/famous-food-of-chhattisgarh · https://www.bharatsangraha.com/regions/chhattisgarh-plains/dishes
+- Maharashtra/Goa: https://marathi.org/guides/maharashtrian-food · https://journeysandfood.com/blog/maharashtrian-recipes/ · https://itsgoa.com/food/famous-goan-dishes-you-must-try · https://www.bharatsangraha.com/regions/gomantak/dishes
+- Bengal: https://blog.swiggy.com/food/authentic-bengali-dishes/ · https://poshchimbongo.org/culture/bengali-food/ · https://www.masalavoice.com/glossary/bengali
+- Odisha: https://incredibleodisha.in/10-famous-odisha-foods-you-must-try/ · https://www.slurrp.com/article/famous-dishes-from-odisha-that-are-a-must-try-1722766716104
+- Assam: https://assamtourism.gov.in/cuisine.php · https://assaminfo.com/blogs/famous-food-of-assam
+- Arunachal: https://www.beautyofbharat.com/blog/famous-food-of-arunachal-pradesh · https://www.travelandleisureasia.com/in/dining/food/arunachal-pradesh-food-a-rustic-adventure-for-your-taste-buds/
+- Manipur: https://en.wikipedia.org/wiki/Manipuri_cuisine · https://timesofindia.indiatimes.com/life-style/food-news/have-you-tried-these-mouthwatering-dishes-from-manipur/photostory/78769860.cms
+- Meghalaya: https://www.shillongtrip.com/guides/northeast-food-guide/ · https://northeast.travel/food/
+- Mizoram: https://www.beautyofbharat.com/blog/famous-food-of-mizoram · https://foodiesonly.in/blogs/the-traditional-food-of-mizoram-bai-vawksa-rep-sawhchiar-and-more
+- Nagaland: https://www.beautyofbharat.com/blog/famous-food-of-nagaland · https://en.wikipedia.org/wiki/Naga_cuisine
+- Tripura: https://www.beautyofbharat.com/blog/famous-food-of-tripura · https://www.bharatsangraha.com/regions/tripura-hills/dishes
+- Sikkim: https://www.sikkimescapes.com/guides/gangtok-food-guide/ · https://www.bharatsangraha.com/regions/sikkim-darjeeling/dishes
+- J&K: https://everythingkashmir.com/food · https://www.himalayahives.com/guides/kashmir-food-wazwan-guide/
+- Ladakh: https://tripsdoc.com/blog/ladakhi-food · https://www.bharatsangraha.com/regions/ladakh-zanskar/dishes
+- Andaman: https://www.bharatsangraha.com/regions/andaman/dishes · https://andamanemeraldtravels.com/andaman-food/
+- Plate-calorie ranges cross-check: https://www.dbfitness.app/blog/indian-food-calorie-chart/ · https://saycal.fit/blog/indian-food-calories/ · https://macroarc.in/blog/calories-in-indian-food/
+
+Caution: fermented, smoked, dried-fish and very salty regional foods are
+culturally important but portioned carefully in plans, especially in
+pregnancy; rice beer/apong/zutho/tongba/chhang are never recommended as
+nutrition foods and are excluded from the library.

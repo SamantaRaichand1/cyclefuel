@@ -27,6 +27,8 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Besan Chilla", "ਬੇਸਣ ਚੀਲਾ", "besan, onion, tomato, ajwain", "savoury gram-flour pancake + chutney", "protein, iron, folate", "v"},
 			{"Dalia Khichdi", "ਦਲੀਆ", "broken wheat, moong dal, peas, carrot", "pressure-cooked dalia, curd side", "fibre, protein, niacin", "v"},
 			{"Methi Thepla-style Paratha", "ਮੇਥੀ ਪਰੌਂਠਾ", "wheat, methi leaves, curd in dough", "methi paratha, less oil, dahi", "iron, folate, calcium", "vd"},
+			{"Babru (Himachal)", "बाबरू", "wheat flour, black gram paste, spices", "urad-stuffed Himachali babru, dahi side", "protein, iron, folate", "vd"},
+			{"Aktori (Lahaul-Spiti)", "अक्तोरी", "buckwheat flour, wheat, milk, jaggery drop", "buckwheat pancake-cake, warm", "protein, calcium, niacin", "vd"},
 		},
 		"lunch": {
 			{"Sarson da Saag + Makki di Roti", "ਸਰੋਂ ਦਾ ਸਾਗ + ਮੱਕੀ ਦੀ ਰੋਟੀ", "mustard greens, bathua, makki flour", "slow saag, white butter measured, makki roti", "iron, folate, vit A/K, calcium", "vd"},
@@ -46,6 +48,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Chaas + Roasted Makhana", "ਛਾਛ", "buttermilk, roasted makhana", "spiced chaas + makhana bowl", "calcium, protein", "vd"},
 			{"Aloo Chaat (air-fried)", "ਆਲੂ ਚਾਟ", "potato, chaat masala, lemon, coriander", "crisped potato chaat, small plate", "potassium, vit C", "v"},
 			{"Fruit Chaat", "ਫਲ ਚਾਟ", "seasonal fruit, chaat masala, lemon", "tossed fruit chaat", "vit C, potassium, fibre", "v"},
+			{"Hara Cholia", "हरा छोलिया", "fresh green chickpeas, salt, spices", "roasted/stir-fried green chickpeas", "protein, iron, folate", "v"},
 		},
 		"dinner": {
 			{"Dal Tadka + Seasonal Sabzi + Roti", "ਦਾਲ ਤੜਕਾ", "arhar/moong dal, seasonal sabzi, roti", "ghee tadka measured, sabzi half plate", "protein, folate, iron", "vd"},
@@ -79,6 +82,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Baingan-Nenua Sabzi + Dal", "बैंगन नेनुआ", "brinjal, ridge gourd, tomato", "light sabzi + dal + roti", "folate, fibre", "v"},
 			{"Chicken Curry (Awadhi home)", "चिकन करी", "chicken, onion, curd, whole spices", "dum-style home curry, roti/rice", "protein, niacin, B12", "n"},
 			{"Kumaoni Raita + Bhatt Dal + Rice", "कुमाऊंनी रायता", "curd, cucumber, mustard, turmeric", "mustard raita with bhatt dal-rice", "calcium, iron, protein", "vd"},
+			{"Dubuk (Kumaon)", "डुबुक", "ground bhatt/gahat, spices, mustard oil", "thick ground-pulse dubuk with rice", "protein, iron, calcium", "v"},
 		},
 		"snack": {
 			{"Bal Mithai (1 piece)", "बाल मिठाई", "khoya, sugar balls", "one piece, planned treat", "calcium, energy", "D"},
@@ -90,6 +94,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Chaas + Roasted Chana", "छाछ", "buttermilk, roasted chana", "spiced chaas snack", "calcium, protein", "vd"},
 			{"Roasted Makhana", "भुना मखाना", "makhana, salt, pepper", "roasted makhana + fruit", "protein, calcium, vit C", "v"},
 			{"Aloo Chaat (pahadi)", "आलू चाट", "potato, jakhiya, lemon", "crisped pahadi aloo chaat", "potassium, vit C", "v"},
+			{"Jhangora ki Kheer (small)", "झंगोरा की खीर", "barnyard millet, milk, jaggery, cardamom", "small katori millet kheer", "calcium, protein, iron", "vd"},
 		},
 		"dinner": {
 			{"Gahat Dal + Mandua Roti", "गहत दाल", "horse gram, tomato, garlic", "gahat dal + mandua roti + greens", "iron, protein, calcium", "v"},
@@ -144,6 +149,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Sattu Drink + Sprout Chaat (light)", "सत्तू", "sattu, lemon; sprouts, onion", "light protein dinner on low-appetite days", "protein, iron, folate", "v"},
 			{"Parwal Aloo + Roti", "परवल आलू", "pointed gourd, potato, tomato", "light sabzi-roti dinner", "folate, vit C", "v"},
 			{"Kaddu (pumpkin) Sabzi + Dal-Roti", "कद्दू सब्ज़ी", "pumpkin, panch phoron, tomato", "kaddu sabzi thali", "vit A beta-carotene, folate", "v"},
+			{"Ahuna / Champaran Mutton (home)", "अहुना मटन", "mutton, mustard oil, whole garlic, onion", "handi slow mutton, roti/rice, salad", "protein, iron, B12, niacin", "n"},
 		},
 	},
 	"rajasthan": {
@@ -165,6 +171,8 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Laal Maas (home, lighter)", "लाल मांस", "mutton, Mathania chilli, curd", "slow mutton curry, bajra roti, salad", "protein, iron, B12, niacin", "n"},
 			{"Kadhi + Bajra Khichdi", "कढ़ी बाजरा खिचड़ी", "curd kadhi, bajra-moong khichdi", "kadhi poured over khichdi", "calcium, protein, iron", "vd"},
 			{"Aloo Pyaz Sabzi + Dal-Bajra Roti", "आलू प्याज़", "potato, onion, dry spices", "sabzi-dal-bajra thali", "potassium, iron, protein", "v"},
+			{"Pitod ki Sabzi", "पितोड़ की सब्ज़ी", "besan, curd, turmeric, spices", "besan diamonds in curd gravy + roti", "protein, calcium, folate", "vd"},
+			{"Haldi ki Sabzi", "हल्दी की सब्ज़ी", "fresh turmeric, curd, peas, ghee drop", "winter haldi sabzi + bajra roti", "iron, calcium, vit A", "vd"},
 		},
 		"snack": {
 			{"Ghevar (small slice)", "घेवर", "maida, sugar syrup, rabri drop", "festive small slice treat", "energy, calcium", "D"},
@@ -176,6 +184,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Sprouted Moth Chaat", "मोठ चाट", "sprouted moth dal, onion, lemon", "tossed moth chaat", "protein, folate, iron", "v"},
 			{"Fruit Chaat", "फल चाट", "seasonal fruit, chaat masala, lemon", "tossed fruit chaat", "vit C, potassium", "v"},
 			{"Roasted Makhana", "भुना मखाना", "makhana, salt, pepper", "makhana bowl + fruit", "protein, calcium, vit C", "v"},
+			{"Mirchi Vada (1)", "मिर्ची वड़ा", "large green chilli, potato, besan", "one Jodhpur mirchi vada, chutney", "vit A, protein, iron", "v"},
 		},
 		"dinner": {
 			{"Moong Dal + Lauki Sabzi + Bajra Roti", "मूंग दाल लौकी", "moong dal, lauki, tomato", "light dal-sabzi dinner", "protein, folate, iron", "v"},
@@ -218,6 +227,9 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Sukhdi (1 small)", "સુખડી", "wheat, jaggery, ghee", "one small sukhdi piece", "iron, energy", "vd"},
 			{"Sprouted Mag Chaat", "ફણગાવેલા મગ", "moong sprouts, onion, lemon, sev drop", "tossed sprout chaat", "protein, folate, vit C", "v"},
 			{"Fruit Chaat", "ફળ ચાટ", "seasonal fruit, chaat masala, lemon", "tossed fruit chaat", "vit C, potassium", "v"},
+			{"Khandvi", "ખાંડવી", "besan, buttermilk, mustard, coconut", "rolled khandvi spirals, tempered", "protein, calcium, folate", "vd"},
+			{"Patra", "પાતરા", "colocasia leaves, besan, tamarind, sesame", "steamed patra rolls, tempered", "iron, calcium, folate, vit A", "v"},
+			{"Khichu", "ખીચું", "rice flour, cumin, green chilli, oil drop", "soft warm khichu, pickle masala", "iron, folate", "v"},
 		},
 		"dinner": {
 			{"Khichdi + Kadhi", "ખિચડી કઢી", "rice, moong dal, vegetables; curd kadhi", "light one-pot dinner", "protein, calcium, folate", "vd"},
@@ -241,6 +253,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Bafauri (Chhattisgarh)", "बफौरी", "chana dal, onion, spices", "steamed dal bafauri, tempered", "protein, iron, folate", "v"},
 			{"Dalia Khichdi", "दलिया खिचड़ी", "broken wheat, moong, vegetables", "dalia + dahi", "fibre, protein, calcium", "vd"},
 			{"Methi Paratha + Dahi", "मेथी पराठा", "wheat, methi, curd", "methi paratha, less oil", "iron, folate, calcium", "vd"},
+			{"Bore Basi (Chhattisgarh)", "बोरे बासी", "cooked rice, buttermilk, onion, pickle", "fermented rice breakfast, cool", "iron, calcium, folate, fermented", "vd"},
 		},
 		"lunch": {
 			{"Dal Bafla (lighter)", "दाल बाफला", "wheat bafla, dal, salad", "1 bafla + extra dal, ghee measured", "protein, iron, folate", "vd"},
@@ -251,6 +264,9 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Chicken Curry (Bhopal home)", "चिकन करी", "chicken, onion, curd, spices", "home curry + roti/rice + salad", "protein, niacin, B12", "n"},
 			{"Baingan Bharta + Jowar Roti", "बैंगन भरता", "smoked brinjal, tomato, peas", "bharta + jowar roti", "fibre, folate, iron", "v"},
 			{"Aloo Beans Sabzi + Dal-Roti", "आलू बीन्स", "potato, beans, tomato", "sabzi-dal-roti thali", "folate, vit C, protein", "v"},
+			{"Chakki ki Shaak (Malwa)", "चक्की की शाक", "wheat gluten, tomato/curd gravy, spices", "steamed chakki pieces curried + roti", "protein, calcium, iron", "vd"},
+			{"Paniya (Mandu)", "पानिया", "maize flour, palash/banana leaf, dal side", "leaf-wrapped ember-baked maize bread", "iron, niacin, folate", "v"},
+			{"Aamat (Chhattisgarh)", "आमट", "mixed vegetables, bamboo shoot, tamarind, garlic", "thin sour aamat stew + rice", "vit A, iron, folate", "v"},
 		},
 		"snack": {
 			{"Jalebi with Poha (2 small, treat)", "जलेबी पोहा", "jalebi, poha", "Indori sweet-savoury treat portion", "energy, iron", "v"},
@@ -296,6 +312,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Valachi Usal (field beans)", "वालाची उसळ", "val beans, coconut, spices", "field-bean usal + bhakri", "protein, iron, folate", "v"},
 			{"Zunka + Bhakri", "झुणका भाकरी", "besan, onion, green chilli", "dry zunka + bhakri + salad", "protein, iron, folate", "v"},
 			{"Masale Bhat", "मसाले भात", "rice, vegetables, goda masala, coconut", "spiced masale bhat + solkadhi", "folate, vit A", "v"},
+			{"Khatkhate (Goa)", "खटखटे", "mixed vegetables, toor dal, coconut, kokum", "Goan Saraswat veg-dal coconut stew", "protein, iron, folate, vit A", "v"},
 		},
 		"snack": {
 			{"Vada Pav (half)", "वडा पाव", "batata vada, pav, chutneys", "half vada pav treat", "potassium, energy", "v"},
@@ -305,6 +322,8 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Kothimbir Vadi (baked)", "कोथिंबीर वडी", "coriander, besan, sesame", "steamed-baked vadi pieces", "iron, folate, calcium", "v"},
 			{"Sabudana Vada (2, treat)", "साबुदाणा वडा", "sabudana, peanut, potato", "two vada + dahi chutney", "energy, niacin, calcium", "vd"},
 			{"Sprout Misal Chaat (no pav)", "मिसळ चाट", "matki sprouts, onion, lemon, farsan drop", "misal as chaat bowl", "protein, iron, folate", "v"},
+			{"Puran Poli (half)", "पुरण पोळी", "chana dal, jaggery, wheat, cardamom", "half puran poli, ghee drop", "protein, iron, folate", "vd"},
+			{"Bebinca (small slice, Goa)", "बेबिंका", "coconut milk, egg yolk, sugar, flour", "layered bebinca, small slice treat", "calcium, B12, vit A", "e"},
 		},
 		"dinner": {
 			{"Dal + Seasonal Bhaji + Bhakri", "डाळ भाजी भाकरी", "dal, seasonal bhaji, jowar bhakri", "home dinner thali", "protein, iron, folate", "v"},
@@ -317,6 +336,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Vangi Batata Bhaji + Bhakri", "वांगी बटाटा भाजी", "brinjal, potato, tomato", "bhaji-bhakri dinner", "folate, potassium", "v"},
 			{"Dalimbi Usal (sprouted val)", "डाळिंबी उसळ", "sprouted val beans, coconut", "sprouted usal + bhakri", "protein, iron, folate", "v"},
 			{"Aloo Beans Bhaji + Bhakri", "आलू बीन्स भाजी", "potato, beans, tomato", "bhaji-bhakri-dal dinner", "folate, vit C, protein", "v"},
+			{"Kombdi Vade (Malvan)", "कोंबडी वडे", "chicken, Malvani masala, coconut, rice vade", "Malvani chicken curry + vade + solkadhi", "protein, iron, B12, niacin", "n"},
 		},
 	},
 	"karnataka": {
@@ -502,6 +522,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Dahi Chura (Odisha)", "ଦହି ଚୁଡ଼ା", "chura/poha, curd, banana, jaggery drop", "chura-dahi breakfast", "calcium, potassium", "vd"},
 			{"Radhaballabhi + Aloo Dum (small)", "রাধাবল্লভী", "urad-stuffed puri, aloo dum", "festive small portion", "protein, potassium", "v"},
 			{"Sattu Drink + Fruit", "ছাতু", "sattu, lemon, jeera, mint", "savoury sattu cooler", "protein, iron", "v"},
+			{"Chakuli Pitha", "ଚକୁଳି ପିଠା", "rice-urad batter, dalma/santula side", "thin Odia pancake with dalma", "protein, folate", "v"},
 		},
 		"lunch": {
 			{"Dalma + Rice (Odisha)", "ଡାଲମା", "arhar/moong dal, raw banana, pumpkin, drumstick, coconut", "temple-style dalma, measured rice", "protein, iron, folate, vit A", "v"},
@@ -513,6 +534,9 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Mochar Ghonto + Dal-Rice", "মোচার ঘণ্ট", "banana blossom, potato, coconut, chana", "banana-blossom ghonto, dal-rice", "iron, folate, fibre", "v"},
 			{"Cholar Dal + Rice", "ছোলার ডাল", "chana dal, coconut, raisins, whole spices", "Bengali cholar dal thali", "protein, iron, folate", "v"},
 			{"Santula (Odisha)", "ସନ୍ତୁଳା", "mixed vegetables, milk drop, panch phoron", "light santula, dal, rice", "vit A, folate, calcium", "vd"},
+			{"Dhokar Dalna", "ধোকার ডালনা", "chana dal cakes, tomato-ginger gravy", "steamed dal cakes simmered in gravy", "protein, iron, folate", "v"},
+			{"Shorshe Ilish", "শর্ষে ইলিশ", "hilsa, mustard paste, green chilli, mustard oil", "mustard hilsa, measured rice", "omega-3, B12, vit D", "n"},
+			{"Saga Bhaja", "ଶାଗ ଭଜା", "leafy greens, garlic, panch phutana", "quick greens stir-fry, dal-rice", "iron, folate, calcium, vit A/K", "v"},
 		},
 		"snack": {
 			{"Mishti Doi (half katori)", "মিষ্টি দই", "set sweet curd, jaggery", "half katori treat", "calcium, protein", "D"},
@@ -548,6 +572,10 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Singju (Manipur)", "ꯁꯤꯡꯖꯨ", "cabbage, lotus stem, roasted besan, herbs", "raw Manipuri singju salad", "folate, vit C, fibre", "v"},
 			{"Rice Porridge + Sprouts", "ভাতৰ মাৰ", "rice gruel, sprouts, ginger", "light morning porridge", "hydration, protein, folate", "v"},
 			{"Jolpan (Assam)", "জলপান", "chira, curd, jaggery, banana", "traditional jolpan breakfast", "calcium, potassium, protein", "vd"},
+			{"Zan (Arunachal)", "zan", "millet/barley flour, chutney, fermented soy", "thick millet porridge breakfast", "fibre, magnesium, slow energy", "v"},
+			{"Khura (Arunachal)", "khura", "buckwheat/millet flour", "savoury buckwheat pancake", "fibre, magnesium, protein", "v"},
+			{"Pumaloi (Meghalaya)", "pumaloi", "powdered rice", "steamed Khasi rice cake with tea", "energy, low fat", "v"},
+			{"Sel Roti (Sikkim)", "सेलरोटी", "rice flour batter, milk drop, sugar drop", "ring-shaped festival bread, 1 piece", "energy", "vd"},
 		},
 		"lunch": {
 			{"Khar + Rice (Assam)", "খাৰ", "raw papaya/pulses, khar alkali, mustard oil", "alkaline khar starter, dal, rice, greens", "folate, fibre, digestion", "v"},
@@ -559,6 +587,12 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Dal + Greens + Rice (Tripura)", "ডাল শাক", "dal, seasonal greens, lemon", "home dal-greens-rice thali", "iron, folate, protein, vit A", "v"},
 			{"Aloo Pitika + Dal-Rice (Assam)", "আলু পিটিকা", "mashed potato, mustard oil, onion, chilli", "pitika-dal-rice thali", "potassium, vit C, protein", "v"},
 			{"Ooti (Manipur)", "ꯑꯣꯇꯤ", "peas, rice water, chives, soda drop", "Manipuri ooti, rice, greens", "protein, folate, fibre", "v"},
+			{"Galho (Nagaland)", "galho", "rice, vegetables, greens, ginger, chilli", "one-pot soupy rice-greens", "fibre, folate, hydration", "v"},
+			{"Mui Borok (Tripura)", "মুই বোরোক", "rice, vegetables, bamboo shoot, berma fermented fish", "boiled Mui Borok thali, no oil", "protein, calcium, fibre", "n"},
+			{"Gudok (Tripura)", "গুদক", "bamboo shoot, jackfruit, potato, beans, garlic", "boiled coarse-mash gudok", "fibre, potassium, folate", "v"},
+			{"Kinema Curry (Sikkim)", "किनेमा", "fermented soybean, onion, tomato, turmeric", "kinema curry with rice", "protein, iron, calcium, fermented", "v"},
+			{"Patot Diya Maas (Assam)", "পাতত দিয়া মাছ", "fish, mustard, ginger, banana leaf", "leaf-wrapped steamed fish, rice", "omega-3, B12, protein", "n"},
+			{"Tungrymbai (Meghalaya)", "tungrymbai", "fermented soybean, black sesame", "Khasi fermented-soy curry, rice", "protein, iron, calcium", "v"},
 		},
 		"snack": {
 			{"Pitha (1)", "পিঠা", "rice flour, coconut/sesame-jaggery", "one pitha treat", "iron, calcium", "v"},
@@ -581,6 +615,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Chamthong (Manipur)", "ꯆꯝꯊꯣꯡ", "mixed vegetables, ginger, herbs", "clear chamthong stew + rice", "vit A, folate, hydration", "v"},
 			{"Aloo Pitika + Roti", "আলু পিটিকা", "mashed potato, mustard, onion", "pitika-roti light dinner", "potassium, vit C", "v"},
 			{"Dal + Lai Xaak + Rice", "দাইল লাই শাক", "dal, mustard greens, lemon", "dal-greens-rice dinner", "iron, folate, protein", "v"},
+			{"Dohneiiong (Meghalaya)", "dohneiiong", "pork, black sesame paste, onion, chilli", "dark sesame pork curry, measured rice", "protein, calcium, iron, B12", "n"},
 		},
 	},
 	"himalayan": {
@@ -592,6 +627,9 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Aloo Paratha + Dahi (Jammu)", "आलू पराठा", "wheat, potato, ajwain, curd", "paratha, measured ghee, dahi", "calcium, potassium", "vd"},
 			{"Dalia + Seasonal Fruit", "दलिया", "broken wheat, vegetables, peas", "vegetable dalia breakfast", "fibre, niacin, protein", "v"},
 			{"Buckwheat Cheela", "कुट्टू चीला", "buckwheat flour, potato, green chilli", "fasting buckwheat cheela + dahi", "protein, magnesium, calcium", "vd"},
+			{"Noon Chai + Girda", "نون چائے گردہ", "green tea, milk, salt; girda bread", "pink salted noon chai + girda (salt caution)", "calcium, hydration", "vd"},
+			{"Harissa (Kashmir)", "ہریسہ", "mutton, rice, spices", "slow-pounded winter harissa, small bowl", "protein, iron, B12", "n"},
+			{"Khambir + Gur Gur Cha (Ladakh)", "ཁམ་བིར", "whole-wheat khambir, butter tea", "khambir with gur gur cha (salt caution)", "fibre, energy, calcium", "vd"},
 		},
 		"lunch": {
 			{"Rajma + Rice + Haak", "राजमा चावल हाक", "rajma, rice, haak greens, lemon", "Kashmiri rajma-haak thali", "iron, protein, folate, vit A", "v"},
@@ -612,6 +650,7 @@ var DishesByRegion = map[string]map[string][]Dish{
 			{"Til Ladoo (1)", "तिल लड्डू", "sesame, jaggery", "winter til ladoo", "calcium, iron", "v"},
 			{"Sprout Chaat", "अंकुरित चाट", "sprouts, onion, lemon", "tossed sprout chaat", "protein, folate, vit C", "v"},
 			{"Fruit Chaat", "फल चाट", "apple, pear, chaat masala, lemon", "hill fruit chaat", "vit C, fibre, potassium", "v"},
+			{"Nadru Monje", "ندرو مونجے", "lotus stem, besan batter, spices", "crisp lotus-stem fritters, small plate", "fibre, potassium, protein", "v"},
 		},
 		"dinner": {
 			{"Dal + Haak + Roti", "दाल हाक रोटी", "dal, haak greens, roti", "light greens-dal dinner, lemon", "iron, folate, protein", "v"},
