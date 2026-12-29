@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c2417a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CycleFuel">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>CycleFuel — eat well with your cycle, treats included</title>
 <meta name="description" content="Free cycle-aware diet planner for Indian women: state-wise local meals, safe calories for lose/maintain/gain, and a guilt-free treat allowance for every phase of your period cycle.">
 <style>
@@ -30,9 +38,16 @@ button:disabled{opacity:.6}
 .note{background:#fdf2f7;border-radius:12px;padding:14px;line-height:1.6}
 footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-size:13px;line-height:1.6}
 .wide{grid-column:1/-1}
+#install{display:none;margin:14px 20px 0;max-width:940px}
+@media(min-width:1020px){#install{margin-inline:auto}}
+#install .card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#install p{margin:0;flex:1;min-width:220px;line-height:1.5}
+#install button{width:auto;margin:0;padding:12px 20px}
+#install .dismiss{background:none;color:var(--muted);padding:12px 6px}
 </style></head><body>
 <header><h1>Cycle<span>Fuel</span> 🌸</h1>
 <p class="sub">A diet coach for women that plans food around your menstrual cycle — how much nourishing food <em>and</em> how much junk food you can enjoy guilt-free, without going hungry, on the way from your current weight to your goal. Meals come from your own Indian state.</p></header>
+<div id="install"><div class="card"><p><b>Install CycleFuel as an app</b> 🌸<br><span class="muted" id="install-hint">Free, works offline, no account — straight on your home screen.</span></p><button id="install-btn">Install app</button><button class="dismiss" id="install-x" aria-label="Dismiss">✕</button></div></div>
 <main>
 <section class="card"><h2>Your details</h2>
 <form id="f">
@@ -64,4 +79,22 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <footer><p id="disc">General nutrition education only — not medical advice. If you are pregnant, breastfeeding, have PCOS/endometriosis, diabetes, or an eating-disorder history, please talk to a doctor or registered dietitian first.</p>
 <p>Built with ICMR-NIN reference data (RDA 2020, Dietary Guidelines 2024, My Plate), IFCT 2017 and NFHS-5 context. Open source: <a href="https://github.com/SamantaRaichand1/cyclefuel">github.com/SamantaRaichand1/cyclefuel</a></p></footer>
 <script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+(function(){
+  var box=document.getElementById('install'),btn=document.getElementById('install-btn'),hint=document.getElementById('install-hint');
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||localStorage.getItem('cf-install-dismissed'))return;
+  var deferred=null;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='block';});
+  var iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(iOS){hint.textContent='Tap Share ⬆ then “Add to Home Screen” — free, works offline, no account.';btn.textContent='How to install';box.style.display='block';}
+  btn.onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.style.display='none';});}
+    else{hint.textContent='In Safari: tap the Share button ⬆ at the bottom, scroll down, tap “Add to Home Screen”, then Add.';}
+  };
+  document.getElementById('install-x').onclick=function(){localStorage.setItem('cf-install-dismissed','1');box.style.display='none';};
+  addEventListener('appinstalled',function(){box.style.display='none';});
+})();
+</script>
 </body></html>

@@ -2,7 +2,16 @@
 
 > **🌐 Live website:** [samantaraichand1.github.io/cyclefuel](https://samantaraichand1.github.io/cyclefuel/) — free, no account, runs entirely in your browser.
 >
-> The public site is the static build in [`docs/`](docs/) served by GitHub Pages (client-side port of the same nutrition engine and state-wise meal data).
+> The public site is the static build in [`docs/`](docs/) served by GitHub Pages (client-side port of the same nutrition engine and state-wise meal data). It is also an **installable app (PWA)** — see below.
+
+## 📱 Install as an app (free, works offline)
+
+Open [samantaraichand1.github.io/cyclefuel](https://samantaraichand1.github.io/cyclefuel/) on your phone:
+
+- **Android (Chrome):** tap **Install app** on the banner, or menu **⋮ → Install app / Add to Home screen**.
+- **iPhone (Safari):** tap **Share ⬆ → Add to Home Screen → Add**.
+
+CycleFuel then lives on your home screen like a normal app, opens full-screen, and works **offline** after the first visit (service worker caches the app; your plan is calculated on-device, nothing is sent or stored).
 
 **An AI diet coach for women that plans food around your menstrual cycle** — how much nourishing food *and* how much junk food you can enjoy guilt-free, without going hungry, on the way from your current weight to your goal weight.
 
