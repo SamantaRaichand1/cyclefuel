@@ -27,6 +27,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"status": "ok", "ai_configured": s.Coach != nil})
 	})
+	mux.HandleFunc("GET /api/regions", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{
+			"states":  nutrition.AllStates(),
+			"regions": nutrition.Regions(),
+		})
+	})
 	mux.HandleFunc("POST /api/plan", s.plan)
 	mux.HandleFunc("GET /api/plans", s.recent)
 	sub, _ := fs.Sub(staticFS, "static")
