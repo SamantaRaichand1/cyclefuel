@@ -39,6 +39,14 @@ type Region struct {
 	// Locally available iron sources — critical in India, where NFHS-5
 	// found 57% of women 15-49 anaemic. Paired with vitamin C in plans.
 	IronFoods []string `json:"iron_foods"`
+	// Exhaustive local food library (v0.3, regional_extra.go).
+	Fruits     []string `json:"fruits"`
+	Vegetables []string `json:"vegetables"`
+	Greens     []string `json:"greens"`
+	Pulses     []string `json:"pulses"`
+	Grains     []string `json:"grains"`
+	NutsSeeds  []string `json:"nuts_seeds"`
+	Fermented  []string `json:"fermented"`
 	// Slot dishes are plant-based bases; a diet-appropriate local protein
 	// is added per user, so vegetarian/vegan/eggetarian/non-vegetarian
 	// users in the same state all eat recognisably local food.
@@ -320,8 +328,12 @@ func cycleNote(phase Phase, r Region) string {
 
 // localMeals builds the 4-meal day from the region's dishes. Options rotate
 // by cycle day so consecutive days differ without any randomness.
-func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein int) []Meal {
-	pick := func(opts []string) string { return opts[(in.CycleDay-1)%len(opts)] }
+func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein, carbs int, dayOffset ...int) []Meal {
+	off := 0
+	if len(dayOffset) > 0 {
+		off = dayOffset[0]
+	}
+	pick := func(opts []string) string { return opts[(in.CycleDay-1+off)%len(opts)] }
 	prot := r.Protein[in.Diet]
 	split := func(share float64) int {
 		v := int(float64(nourishing)*share/10+0.5) * 10
@@ -334,8 +346,10 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein 
 			items = append(items, extra)
 		}
 		return Meal{Name: name, Calories: split(share), ProteinG: protein * protShare / 100,
-			Items: items, Why: why, LocalIngredients: r.Staples,
-			PortionGuide: portionGuide(goal, name), CycleNote: note}
+			CarbsG: carbs * protShare / 100,
+			Items:  items, Why: why, LocalIngredients: r.Staples,
+			PortionGuide: portionGuide(goal, name), CycleNote: note,
+			Nutrients: mealNutrients(name, phase, r, in.Diet)}
 	}
 	return []Meal{
 		mk("Breakfast", 0.27, 30, pick(r.Breakfast), "Tea/coffee with little or no sugar",

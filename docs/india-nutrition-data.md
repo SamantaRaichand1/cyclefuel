@@ -83,6 +83,34 @@ Diet variants (vegetarian / vegan / eggetarian / non-vegetarian) swap
 only the protein anchor — paneer/curd, soya/tofu, eggs, or local
 fish/chicken — so nobody has to leave her home cuisine.
 
+## PCOD/PCOS and nutrient catalogue (v0.3)
+
+- **2023 International Evidence-based Guideline for the Assessment and
+  Management of PCOS** (Teede et al., Monash-led): no single diet type is
+  proven superior for PCOS; healthy eating + regular movement help with
+  or without weight loss; avoid overly restrictive diets and weight
+  stigma; 150-300 min/week moderate activity + strengthening 2x/week.
+  CycleFuel therefore adds PCOS *guidance* (plate, favour/limit-not-ban,
+  Indian swaps, myths incl. no routine dairy/gluten/soya elimination)
+  without changing calories or claiming treatment.
+- **Nutrient catalogue**: protein, carbs, fibre, iron, calcium,
+  vitamin A (retinol from animal foods; beta-carotene from carrot/
+  pumpkin/sweet potato/mango/papaya/greens converts to retinol),
+  B1/B2/B3 (niacin/niacinamide from groundnuts, whole grains, pulses,
+  mushrooms, egg/fish), B6, folate, B12, C, D, E, K, omega-3
+  (ALA flaxseed/walnuts/mustard oil; EPA/DHA sardines/mackerel),
+  magnesium, zinc, potassium — ICMR-NIN 2020 women's RDAs where they
+  exist (vitamin A 840 mcg RAE, niacin 11 mg, folate 220 mcg,
+  B12 2.2 mcg, vitamin C 65 mg), food sources only. Retinol/
+  niacinamide are presented as food nutrients, not skincare; high-dose
+  retinol supplements are explicitly warned against, especially in
+  pregnancy. B12/vitamin D/anaemia/folate-in-pregnancy carry
+  test-and-talk-to-a-doctor notes.
+- **Exhaustive regional library**: every region now lists local fruits,
+  vegetables, greens, pulses, grains, nuts/seeds and fermented foods,
+  with 4 dishes per meal slot; the **7-day chart** rotates them with a
+  fruit and nutrient focus per day, advancing cycle phase across the week.
+
 ## Sources
 
 1. ICMR-NIN. *A Brief Note on Nutrient Requirements for Indians,
@@ -100,7 +128,10 @@ fish/chicken — so nobody has to leave her home cuisine.
    https://www.nin.res.in/brief/Policy%20Brief%20My%20Plate%20J18%2024.pdf
 5. Longvah T. et al. *Indian Food Composition Tables 2017*.
    ICMR-National Institute of Nutrition, Hyderabad.
-6. IIPS & ICF. *National Family Health Survey (NFHS-5), 2019–21* —
+6. Teede HJ et al. *Recommendations from the 2023 International
+   Evidence-based Guideline for the Assessment and Management of PCOS.*
+   Human Reproduction / JCEM / Fertility and Sterility, 2023.
+7. IIPS & ICF. *National Family Health Survey (NFHS-5), 2019–21* —
    anaemia 57% and overweight/obesity 24% in women aged 15–49.
 
 > Disclaimer: general nutrition education only — not medical advice.

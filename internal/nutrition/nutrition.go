@@ -61,7 +61,10 @@ type Input struct {
 	State string `json:"state,omitempty"`
 	// WaistCm is optional; >80cm in women is an added-risk marker in
 	// ICMR-NIN guidance and only produces an informational warning.
-	WaistCm  float64  `json:"waist_cm,omitempty"`
+	WaistCm float64 `json:"waist_cm,omitempty"`
+	// PCOS asks for PCOD/PCOS-friendly guidance alongside the plan.
+	// Education only; it never changes calories or diagnoses anything.
+	PCOS     bool     `json:"pcos,omitempty"`
 	Cravings []string `json:"cravings,omitempty"`
 	// WeeksToGoal is optional; when set the pace is derived from it but
 	// still capped to the safe rate below.
@@ -182,11 +185,14 @@ type Macros struct {
 }
 
 type Meal struct {
-	Name     string   `json:"name"`
-	Calories int      `json:"calories"`
-	ProteinG int      `json:"protein_g"`
-	Items    []string `json:"items"`
-	Why      string   `json:"why"`
+	Name     string `json:"name"`
+	Calories int    `json:"calories"`
+	ProteinG int    `json:"protein_g"`
+	CarbsG   int    `json:"carbs_g,omitempty"`
+	// Nutrients this meal is designed to deliver (food sources named).
+	Nutrients []string `json:"nutrients,omitempty"`
+	Items     []string `json:"items"`
+	Why       string   `json:"why"`
 	// Regional detail (v0.2): locally available staples, how the same dish
 	// is portioned for lose/maintain/gain, and the cycle-phase note.
 	LocalIngredients []string `json:"local_ingredients,omitempty"`
@@ -224,8 +230,12 @@ type Plan struct {
 	CurrentBMI   float64      `json:"current_bmi"`
 	BMICategory  string       `json:"bmi_category_india"`
 	IndiaContext IndiaContext `json:"india_context"`
-	Warnings     []string     `json:"warnings,omitempty"`
-	Disclaimer   string       `json:"disclaimer"`
+	// v0.3: 7-day varied chart, nutrient catalogue, PCOS guide (if asked).
+	WeekPlan      []DayPlan  `json:"week_plan"`
+	NutrientGuide []Nutrient `json:"nutrient_guide"`
+	PCOSGuide     *PCOSGuide `json:"pcos_guide,omitempty"`
+	Warnings      []string   `json:"warnings,omitempty"`
+	Disclaimer    string     `json:"disclaimer"`
 }
 
 const Disclaimer = "General nutrition education only — not medical advice. Cycle tracking here is an estimate and is not contraception or a diagnosis. If you are pregnant, breastfeeding, under 18, have PCOS/endometriosis, diabetes, an eating disorder history, or take medication affected by diet, talk to a doctor or registered dietitian before changing how you eat."
@@ -324,6 +334,11 @@ func Build(in Input) (Plan, error) {
 		warnings = append(warnings, "You chose a higher goal weight while already above the Indian healthy BMI range. This plan follows your goal, but consider discussing muscle-focused gain with a clinician or dietitian.")
 	}
 
+	var pcos *PCOSGuide
+	if in.PCOS {
+		g := pcosGuide(region)
+		pcos = &g
+	}
 	return Plan{
 		Phase: phase, Guide: guide,
 		BMR: int(math.Round(bmr)), TDEE: int(math.Round(tdee)),
@@ -332,7 +347,9 @@ func Build(in Input) (Plan, error) {
 		Macros:         Macros{protein, carbs, fat, fibre},
 		WeeklyChangeKg: math.Round(weekly*100) / 100,
 		WeeksToGoal:    weeks,
-		Meals:          localMeals(region, in, goal, phase, targetInt-treat, protein),
+		Meals:          localMeals(region, in, goal, phase, targetInt-treat, protein, carbs),
+		WeekPlan:       weekPlan(region, in, goal, targetInt-treat, protein, carbs),
+		NutrientGuide:  nutrientGuide,
 		TreatOptions:   treats(treat, in.Cravings, region.Treats),
 		Goal:           goal,
 		State:          stateName,
@@ -349,6 +366,7 @@ func Build(in Input) (Plan, error) {
 			"Eat the treat sitting down, slowly, after a protein-rich meal — planned, not snatched.",
 			"If you are genuinely hungry, eat 150-200 kcal of protein/fibre food. One snack never ruins a week; quitting does.",
 		},
+		PCOSGuide:  pcos,
 		Warnings:   warnings,
 		Disclaimer: Disclaimer,
 	}, nil
