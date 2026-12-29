@@ -1,7 +1,7 @@
 # Changelog
 
 ## v0.4.0 — 2026-12-29
-- Authentic regional dish library: 502 dishes across 15 regions (28 states + 8 UTs), each with its real regional name in native script + transliteration, ingredients, how it is made, and women-focused nutrients (iron, calcium, folate, omega-3, B12, vitamin A/retinol, niacin). Researched from regional food writing; sources in docs/regional-food-sources.md. Single source scripts/gen_dishes.py generates docs/dishes.js + Go mirror.
+- Authentic regional dish library: 541 dishes across 15 regions (28 states + 8 UTs), each with its real regional name in native script + transliteration, ingredients, how it is made, and women-focused nutrients (iron, calcium, folate, omega-3, B12, vitamin A/retinol, niacin). Researched from regional food writing; sources in docs/regional-food-sources.md. Single source scripts/gen_dishes.py generates docs/dishes.js + Go mirror.
 - No-repeat 7-day chart: >=7 diet-appropriate dishes per meal slot per region, so breakfast/lunch/snack/dinner never repeat within a week for vegetarian, vegan (dairy-swap noted), eggetarian or non-vegetarian. Searchable dish explorer on the site.
 - 📸 Plate-photo calorie estimator: add a photo, tap foods you see (82 Indian foods with native names + standard portions), slide portions, get approximate kcal/protein/carbs with an honest ±25% range and comparison to your plan. Fully on-device by default; optional bring-your-own OpenAI-compatible API key pre-fills foods from the photo (photo sent only to your endpoint, key stored only if you tick remember). Disclaimer included.
 
