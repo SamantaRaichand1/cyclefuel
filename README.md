@@ -1,5 +1,7 @@
 # CycleFuel 🌸
 
+> **🌐 Live website:** CycleFuel web app — public link coming soon (publish the Muse Space via **Share link** to get the URL, then replace this line). Until then, run it locally below or use the hosted Space from Muse.
+
 **An AI diet coach for women that plans food around your menstrual cycle** — how much nourishing food *and* how much junk food you can enjoy guilt-free, without going hungry, on the way from your current weight to your goal weight.
 
 Most diet apps pretend every day is the same. It isn't: in the luteal phase (the week before your period) resting energy use and appetite rise and sweet/carb cravings are biology, not a willpower failure. CycleFuel plans for that instead of fighting it.
