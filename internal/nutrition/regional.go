@@ -375,7 +375,6 @@ func dishPoolFor(r Region, in Input, slot string) []Dish {
 // dish not already used that week; when the pool is exactly the 7 dishes in
 // the chart it exchanges with another day, preserving the no-repeat week.
 func dishAssignments(r Region, in Input) [7]map[string]*Dish {
-	step := map[string]int{"breakfast": 1, "lunch": 2, "snack": 3, "dinner": 4}
 	var byDay [7]map[string]*Dish
 	for i := range byDay {
 		byDay[i] = map[string]*Dish{}
@@ -385,9 +384,33 @@ func dishAssignments(r Region, in Input) [7]map[string]*Dish {
 		if len(pool) == 0 {
 			continue
 		}
+		// Seeded Fisher-Yates permutation (mirrors docs/app.js): P(n,7)
+		// ordered weeks per slot, no short repeat cycle.
+		slotIdx := 0
+		for i, sl := range mealSlots {
+			if sl == slot {
+				slotIdx = i
+			}
+		}
+		seed := uint32(in.Variant)*2654435761 + uint32(slotIdx)*40503 + uint32(in.CycleDay)*97
+		rnd := func() float64 {
+			seed += 0x6D2B79F5
+			t := seed
+			t = (t ^ (t >> 15)) * (t | 1)
+			t ^= t + (t^(t>>7))*(t|61)
+			return float64(t^(t>>14)) / 4294967296.0
+		}
+		perm := make([]int, len(pool))
+		for i := range perm {
+			perm[i] = i
+		}
+		for i := len(perm) - 1; i > 0; i-- {
+			j := int(rnd() * float64(i+1))
+			perm[i], perm[j] = perm[j], perm[i]
+		}
 		idx := make([]int, 7)
 		for day := 0; day < 7; day++ {
-			idx[day] = ((in.CycleDay-1+day+in.Variant*step[slot])%len(pool) + len(pool)) % len(pool)
+			idx[day] = perm[day%len(perm)]
 		}
 		for day := 0; day < 7; day++ {
 			count := in.MealSwaps[fmt.Sprintf("%d:%s", day, slot)]
