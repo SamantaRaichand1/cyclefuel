@@ -69,6 +69,16 @@ type Input struct {
 	// WeeksToGoal is optional; when set the pace is derived from it but
 	// still capped to the safe rate below.
 	WeeksToGoal int `json:"weeks_to_goal,omitempty"`
+	// Variant is the rebuild/shuffle counter. Dish selection is otherwise
+	// deterministic (same inputs -> same meals), so a user who dislikes the
+	// result increments Variant to get different meals at identical
+	// calories/protein. 0 = the original plan.
+	Variant int `json:"variant,omitempty"`
+	// DislikedDishes are dish names to never serve (remembered client-side).
+	DislikedDishes []string `json:"disliked_dishes,omitempty"`
+	// MealSwaps maps "dayIndex:slot" (dayIndex 0-6, slot
+	// breakfast/lunch/snack/dinner) to how many times that meal was swapped.
+	MealSwaps map[string]int `json:"meal_swaps,omitempty"`
 }
 
 func (in Input) Validate() error {
@@ -89,6 +99,17 @@ func (in Input) Validate() error {
 		return errors.New("waist_cm must be between 0 and 250")
 	case in.WeeksToGoal < 0 || in.WeeksToGoal > 260:
 		return errors.New("weeks_to_goal must be between 0 and 260")
+	case in.Variant < 0 || in.Variant > 100000:
+		return errors.New("variant must be between 0 and 100000")
+	case len(in.DislikedDishes) > 500:
+		return errors.New("disliked_dishes must have at most 500 entries")
+	case len(in.MealSwaps) > 28:
+		return errors.New("meal_swaps must have at most 28 entries")
+	}
+	for k, v := range in.MealSwaps {
+		if v < 0 || v > 1000 {
+			return fmt.Errorf("meal_swaps[%q] must be between 0 and 1000", k)
+		}
 	}
 	if _, ok := in.Activity.Factor(); !ok {
 		return fmt.Errorf("activity must be one of sedentary, light, moderate, active, athlete")
@@ -185,7 +206,9 @@ type Macros struct {
 }
 
 type Meal struct {
-	Name     string `json:"name"`
+	Name string `json:"name"`
+	// Slot is breakfast/lunch/snack/dinner (for swap/dislike actions).
+	Slot     string `json:"slot,omitempty"`
 	Calories int    `json:"calories"`
 	ProteinG int    `json:"protein_g"`
 	CarbsG   int    `json:"carbs_g,omitempty"`
@@ -222,15 +245,19 @@ type Plan struct {
 	TDEE           int        `json:"tdee_kcal"`
 	TargetCalories int        `json:"target_calories"`
 	// NourishingCalories is target minus the treat allowance.
-	NourishingCalories int      `json:"nourishing_calories"`
-	TreatCalories      int      `json:"treat_calories"`
-	TreatSharePct      int      `json:"treat_share_pct"`
-	Macros             Macros   `json:"macros"`
-	WeeklyChangeKg     float64  `json:"weekly_change_kg"` // negative = loss
-	WeeksToGoal        int      `json:"weeks_to_goal_estimate"`
-	Meals              []Meal   `json:"meals"`
-	TreatOptions       []Treat  `json:"treat_options"`
-	HungerGuards       []string `json:"hunger_guards"`
+	NourishingCalories int     `json:"nourishing_calories"`
+	TreatCalories      int     `json:"treat_calories"`
+	TreatSharePct      int     `json:"treat_share_pct"`
+	Macros             Macros  `json:"macros"`
+	WeeklyChangeKg     float64 `json:"weekly_change_kg"` // negative = loss
+	WeeksToGoal        int     `json:"weeks_to_goal_estimate"`
+	Meals              []Meal  `json:"meals"`
+	// Variant/DislikedDishes/MealSwaps echo the rebuild state used.
+	Variant        int            `json:"variant,omitempty"`
+	DislikedDishes []string       `json:"disliked_dishes,omitempty"`
+	MealSwaps      map[string]int `json:"meal_swaps,omitempty"`
+	TreatOptions   []Treat        `json:"treat_options"`
+	HungerGuards   []string       `json:"hunger_guards"`
 	// India / regional context (v0.2).
 	Goal         Goal         `json:"goal"`
 	State        string       `json:"state,omitempty"`
@@ -348,6 +375,7 @@ func Build(in Input) (Plan, error) {
 		g := pcosGuide(region)
 		pcos = &g
 	}
+	week := weekPlan(region, in, goal, targetInt-treat, protein, carbs)
 	return Plan{
 		Phase: phase, Guide: guide,
 		BMR: int(math.Round(bmr)), TDEE: int(math.Round(tdee)),
@@ -356,8 +384,11 @@ func Build(in Input) (Plan, error) {
 		Macros:         Macros{protein, carbs, fat, fibre},
 		WeeklyChangeKg: math.Round(weekly*100) / 100,
 		WeeksToGoal:    weeks,
-		Meals:          localMeals(region, in, goal, phase, targetInt-treat, protein, carbs),
-		WeekPlan:       weekPlan(region, in, goal, targetInt-treat, protein, carbs),
+		Meals:          week[0].Meals, // today == day 1 of the chart, swaps included
+		Variant:        in.Variant,
+		DislikedDishes: in.DislikedDishes,
+		MealSwaps:      in.MealSwaps,
+		WeekPlan:       week,
 		NutrientGuide:  nutrientGuide,
 		TreatOptions:   treats(treat, in.Cravings, region.Treats),
 		Goal:           goal,

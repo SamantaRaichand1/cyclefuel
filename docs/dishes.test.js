@@ -71,3 +71,61 @@ for (const state of DATA.states) {
     assert(m.quantity && m.items.some(i => i.includes("Quantity")), `${state} meal lacks quantity`);
 }
 console.log("quantities OK — every dish exact measure, paratha occasional/treat-leaning");
+
+// Rebuild/shuffle, per-meal swap, remembered dislikes (v0.5.1).
+// Selection was deterministic, so identical inputs served identical meals.
+{
+  const inp = { ...base, diet: "vegetarian", state: "Karnataka", cravings: ["samosa"] };
+  const orig = buildPlan(inp);
+  const again = buildPlan(inp);
+  assert.deepStrictEqual(again.meals.map(m => m.dish.name), orig.meals.map(m => m.dish.name),
+    "baseline is deterministic (the reported same-result behaviour)");
+  const sameNumbers = p => {
+    assert.deepStrictEqual([p.targetCalories, p.nourishingCalories, p.treatCalories, p.macros],
+      [orig.targetCalories, orig.nourishingCalories, orig.treatCalories, orig.macros]);
+    p.meals.forEach((m, i) => assert.deepStrictEqual([m.calories, m.proteinG],
+      [orig.meals[i].calories, orig.meals[i].proteinG], "meal kcal/protein must not change"));
+  };
+  const noRepeats = p => {
+    for (let s = 0; s < 4; s++)
+      assert.strictEqual(new Set(p.weekPlan.map(d => d.meals[s].dish.name)).size, 7,
+        `slot ${s} repeats after rebuild/swap`);
+  };
+  let prev = orig;
+  for (const variant of [1, 2, 3]) {
+    const p = buildPlan({ ...inp, variant });
+    sameNumbers(p); noRepeats(p);
+    p.meals.forEach((m, i) => assert.notStrictEqual(m.dish.name, prev.meals[i].dish.name,
+      `shuffle ${variant} meal ${i} unchanged`));
+    prev = p;
+  }
+  // Shuffle keeps no-repeat weeks for every diet/state.
+  for (const diet of ["vegetarian", "vegan", "eggetarian", "non_vegetarian"])
+    for (const state of DATA.states) noRepeats(buildPlan({ ...base, diet, state, variant: 1 }));
+  // Swap one meal at a time (today + mid-week), twice each.
+  for (const [slotIdx, slot] of ["breakfast", "lunch", "snack", "dinner"].entries()) {
+    const p = buildPlan({ ...inp, mealSwaps: { ["0:" + slot]: 1 } });
+    sameNumbers(p); noRepeats(p);
+    assert.notStrictEqual(p.meals[slotIdx].dish.name, orig.meals[slotIdx].dish.name, `swap ${slot}`);
+    p.meals.forEach((m, i) => { if (i !== slotIdx)
+      assert.strictEqual(m.dish.name, orig.meals[i].dish.name, `swap ${slot} changed meal ${i}`); });
+    const p2 = buildPlan({ ...inp, mealSwaps: { ["0:" + slot]: 2 } });
+    noRepeats(p2);
+    assert.notStrictEqual(p2.meals[slotIdx].dish.name, p.meals[slotIdx].dish.name,
+      `second swap ${slot} must change again`);
+  }
+  const mid = buildPlan({ ...inp, mealSwaps: { "3:lunch": 1 } });
+  noRepeats(mid);
+  assert.notStrictEqual(mid.weekPlan[3].meals[1].dish.name, orig.weekPlan[3].meals[1].dish.name);
+  assert.deepStrictEqual(mid.meals.map(m => m.dish.name),
+    mid.weekPlan[0].meals.map(m => m.dish.name), "today == day 1 of chart");
+  // Dislikes: never served again, including after shuffling.
+  const disliked = orig.meals.map(m => m.dish.name);
+  for (const extra of [{}, { variant: 2 }]) {
+    const p = buildPlan({ ...inp, ...extra, dislikedDishes: disliked });
+    sameNumbers(p);
+    for (const d of p.weekPlan) for (const m of d.meals)
+      assert(!disliked.includes(m.dish.name), `disliked ${m.dish.name} served`);
+  }
+  console.log("rebuild OK — shuffle changes every meal, swaps keep week unique, dislikes never served, kcal/protein unchanged");
+}

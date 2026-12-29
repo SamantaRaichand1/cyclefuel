@@ -326,41 +326,106 @@ func cycleNote(phase Phase, r Region) string {
 	}
 }
 
-// localMeals builds the 4-meal day from the region's dishes. Options rotate
-// by cycle day so consecutive days differ without any randomness.
-func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein, carbs int, dayOffset ...int) []Meal {
-	off := 0
-	if len(dayOffset) > 0 {
-		off = dayOffset[0]
+var mealSlots = []string{"breakfast", "lunch", "snack", "dinner"}
+
+// dishPoolFor returns diet-appropriate dishes for a slot with remembered
+// dislikes removed. It never silently re-serves a disliked dish; only if
+// every diet-appropriate dish is disliked does it fall back to that pool,
+// because a plan still has to contain a meal.
+func dishPoolFor(r Region, in Input, slot string) []Dish {
+	disliked := map[string]bool{}
+	for _, d := range in.DislikedDishes {
+		disliked[strings.ToLower(strings.TrimSpace(d))] = true
 	}
-	pick := func(opts []string) string { return opts[(in.CycleDay-1+off)%len(opts)] }
-	// Authentic dish library (dishes.go): >=7 dishes per slot after diet
-	// filtering, rotated by day offset so a 7-day chart never repeats.
-	pickDish := func(slot string) *Dish {
-		lib := DishesByRegion[r.ID][slot]
-		var pool []Dish
-		for _, d := range lib {
-			ok := false
-			switch in.Diet {
-			case NonVegetarian:
-				ok = true
-			case Eggetarian:
-				ok = !strings.Contains(d.Tags, "n")
-			case Vegan:
-				ok = strings.Contains(d.Tags, "v") && !strings.ContainsAny(d.Tags, "Den")
-			default: // vegetarian
-				ok = !strings.ContainsAny(d.Tags, "en")
-			}
-			if ok {
-				pool = append(pool, d)
-			}
+	var dietPool, pool []Dish
+	for _, d := range DishesByRegion[r.ID][slot] {
+		ok := false
+		switch in.Diet {
+		case NonVegetarian:
+			ok = true
+		case Eggetarian:
+			ok = !strings.Contains(d.Tags, "n")
+		case Vegan:
+			ok = strings.Contains(d.Tags, "v") && !strings.ContainsAny(d.Tags, "Den")
+		default: // vegetarian
+			ok = !strings.ContainsAny(d.Tags, "en")
 		}
+		if !ok {
+			continue
+		}
+		dietPool = append(dietPool, d)
+		if !disliked[strings.ToLower(d.Name)] {
+			pool = append(pool, d)
+		}
+	}
+	if len(pool) > 0 {
+		return pool
+	}
+	return dietPool
+}
+
+// dishAssignments picks the dish for every day/slot of the week.
+//
+// Why rebuilding used to give the same result: selection was purely
+// deterministic — pool[(cycleDay-1+dayOffset)%len(pool)] — so identical
+// inputs always landed on identical dishes. Input.Variant is the explicit
+// rebuild/shuffle counter: each rebuild rotates every slot by a different
+// step, so every meal changes while calories/protein (computed before dish
+// selection) stay identical. Input.MealSwaps swaps one meal, preferring a
+// dish not already used that week; when the pool is exactly the 7 dishes in
+// the chart it exchanges with another day, preserving the no-repeat week.
+func dishAssignments(r Region, in Input) [7]map[string]*Dish {
+	step := map[string]int{"breakfast": 1, "lunch": 2, "snack": 3, "dinner": 4}
+	var byDay [7]map[string]*Dish
+	for i := range byDay {
+		byDay[i] = map[string]*Dish{}
+	}
+	for _, slot := range mealSlots {
+		pool := dishPoolFor(r, in, slot)
 		if len(pool) == 0 {
-			return nil
+			continue
 		}
-		d := pool[(in.CycleDay-1+off)%len(pool)]
-		return &d
+		idx := make([]int, 7)
+		for day := 0; day < 7; day++ {
+			idx[day] = ((in.CycleDay-1+day+in.Variant*step[slot])%len(pool) + len(pool)) % len(pool)
+		}
+		for day := 0; day < 7; day++ {
+			count := in.MealSwaps[fmt.Sprintf("%d:%s", day, slot)]
+			if count <= 0 || len(pool) < 2 {
+				continue
+			}
+			used := map[int]bool{}
+			for _, v := range idx {
+				used[v] = true
+			}
+			var unused []int
+			for k := 1; k < len(pool); k++ {
+				cand := (idx[day] + k) % len(pool)
+				if !used[cand] {
+					unused = append(unused, cand)
+				}
+			}
+			if count <= len(unused) {
+				idx[day] = unused[count-1]
+			} else if other := (day + count - len(unused)) % 7; other != day {
+				// Ran out of unused dishes (or pool is exactly the week's
+				// 7): exchange with another day so the week stays
+				// repeat-free and every extra swap still changes this meal.
+				idx[day], idx[other] = idx[other], idx[day]
+			}
+		}
+		for day := 0; day < 7; day++ {
+			d := pool[idx[day]]
+			byDay[day][slot] = &d
+		}
 	}
+	return byDay
+}
+
+// localMeals builds the 4-meal day from the region's dishes, using the
+// rebuild/swap/dislike-aware assignments for that day.
+func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein, carbs, day int, assigned map[string]*Dish) []Meal {
+	pick := func(opts []string) string { return opts[(in.CycleDay-1+day)%len(opts)] }
 	prot := r.Protein[in.Diet]
 	split := func(share float64) int {
 		v := int(float64(nourishing)*share/10+0.5) * 10
@@ -368,7 +433,7 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein,
 	}
 	note := cycleNote(phase, r)
 	mk := func(name string, share float64, protShare int, slot string, legacy []string, extra string, why string) Meal {
-		dish := pickDish(slot)
+		dish := assigned[slot]
 		dishName := pick(legacy)
 		if dish != nil {
 			dishName = dish.Name
@@ -394,7 +459,7 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein,
 		if dish != nil {
 			nutrients = append(strings.Split(dish.Nutrients, ", "), nutrients...)
 		}
-		return Meal{Name: name, Calories: split(share), ProteinG: protein * protShare / 100,
+		return Meal{Name: name, Slot: slot, Calories: split(share), ProteinG: protein * protShare / 100,
 			CarbsG: carbs * protShare / 100,
 			Items:  items, Dish: dish, Why: why, LocalIngredients: r.Staples,
 			PortionGuide: portionGuide(goal, name), Quantity: quantity,

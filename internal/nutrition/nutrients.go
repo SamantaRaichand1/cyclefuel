@@ -122,13 +122,14 @@ var nutrientFocusByPhase = map[Phase][]string{
 }
 
 func weekPlan(r Region, in Input, goal Goal, nourishing, protein, carbs int) []DayPlan {
+	assignments := dishAssignments(r, in)
 	days := make([]DayPlan, 0, 7)
 	for i := 0; i < 7; i++ {
 		cd := (in.CycleDay-1+i)%in.CycleLengthDays + 1
 		phase := PhaseFor(cd, in.CycleLengthDays)
 		dayIn := in // keep base cycle day; offset rotates dishes
 		// Rotate dishes by chart day so the week varies even within a phase.
-		meals := localMeals(r, dayIn, goal, phase, nourishing, protein, carbs, i)
+		meals := localMeals(r, dayIn, goal, phase, nourishing, protein, carbs, i, assignments[i])
 		fruit := ""
 		if len(r.Fruits) > 0 {
 			fruit = r.Fruits[i%len(r.Fruits)]

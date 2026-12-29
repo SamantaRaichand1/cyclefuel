@@ -30,6 +30,7 @@ Enter age, height, current weight, goal weight, activity, cycle day/length, diet
 - **Meals from your state** 🇮🇳: all 28 states + 8 UTs map to 15 food regions with locally available dishes — sattu & litti in Bihar, ragi mudde in Karnataka, puttu-kadala in Kerala, thepla in Gujarat, dalma in Odisha… The same home dish serves **lose / maintain / gain**; only portions change (shrink cereal & double vegetables to lose, add cereal + ghee/peanuts to gain). Local treats (thekua, mishti doi, Mysore pak…) join the guilt-free list.
 - **Indian reference data**: ICMR-NIN RDA/My Plate values scaled to your day, Asian BMI cut-offs (healthy 18.5–22.9), iron 29 mg / calcium 1000 mg / salt ≤5 g / sugar <5% — see [docs/india-nutrition-data.md](docs/india-nutrition-data.md) for sources (ICMR-NIN 2020/2024, IFCT 2017, NFHS-5).
 - **541 authentic regional dishes** 🍽️: every dish with its real name in its own script (लिट्टी चोखा, ರಾಗಿ ಮುದ್ದೆ, পখাল ভাত, ꯏꯔꯣꯝꯕ…), ingredients, how it is made, and what it gives women (iron, calcium, folate, omega-3, B12, vitamin A, niacin). Searchable explorer on the site; sources in [docs/regional-food-sources.md](docs/regional-food-sources.md).
+- **Rebuild / shuffle, swap, dislike** 🔀: don't like the meals? **Rebuild / shuffle plan** (or tap Build again with the same details) serves different dishes at exactly the same calories and protein. Every meal — today and each 7-day chart meal — has **Swap this meal** and **👎 Don't like — never show**; dislikes are remembered on your device only and never served again (undo/clear anytime). Swaps keep the week repeat-free.
 - **7-day chart, no repeats** 📅: ≥7 diet-appropriate dishes per meal slot per region, so breakfast/lunch/snack/dinner never repeat within your week — vegetarian, vegan (dairy swaps noted), eggetarian or non-vegetarian. Fruit of the day + nutrient focus per day, protein/carbs/nutrients per meal.
 - **📸 Plate-photo calorie estimator**: add a photo of your plate, tap the foods you see (82 Indian foods, native names, standard portions), slide portions to match, and get approximate kcal/protein/carbs with an honest ±25% range, compared with your day's plan. Fully on-device by default; optional bring-your-own AI key can pre-fill foods from the photo (sent only to your endpoint). Approximation only — see disclaimer on the site.
 - **PCOD/PCOS-friendly guidance** (tick the box): plate method, foods to favour, limit-not-ban list, Indian swaps, movement and myth-busting per the 2023 International PCOS Guideline — no bans, no dairy/gluten/soya elimination, education only.
@@ -70,7 +71,9 @@ Environment: `PORT` (8080), `DATABASE_URL` (Postgres; omit for in-memory), `AI_A
 curl -X POST localhost:8080/api/plan -H 'Content-Type: application/json' -d '{
   "age_years":28,"height_cm":162,"current_weight_kg":68,"goal_weight_kg":60,
   "activity":"light","cycle_day":24,"cycle_length":28,
-  "diet":"vegetarian","state":"Karnataka","cravings":["samosa"]}'
+  "diet":"vegetarian","state":"Karnataka","cravings":["samosa"],
+  "variant":1,"disliked_dishes":["Thatte Idli"],"meal_swaps":{"0:lunch":1}}'
+# variant = rebuild/shuffle counter; meal_swaps keys are "dayIndex:slot"
 curl localhost:8080/api/regions # states, regions, staples, iron foods
 curl localhost:8080/api/plans   # recent anonymous plans
 curl localhost:8080/healthz
