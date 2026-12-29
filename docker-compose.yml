@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgres://cyclefuel:cyclefuel@db:5432/cyclefuel?sslmode=disable
+      # AI_API_KEY: set in your shell / .env to enable the AI coach (optional)
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cyclefuel
+      POSTGRES_PASSWORD: cyclefuel
+      POSTGRES_DB: cyclefuel
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes: { pgdata: {} }
