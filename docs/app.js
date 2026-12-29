@@ -242,13 +242,18 @@ const MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
 function dishAssignments(inp, region){
   const variant = Math.max(0, Math.floor(+inp.variant || 0));
   const swaps = inp.mealSwaps || {};
-  const step = {breakfast:1, lunch:2, snack:3, dinner:4};
   const byDay = Array.from({length:7}, () => ({}));
   for (const slot of MEAL_SLOTS){
     const pool = dishPool(region, slot, inp.diet, inp.dislikedDishes);
     if (!pool || !pool.length) continue;
-    const idx = Array.from({length:7}, (_, day) =>
-      ((inp.cycleDay - 1 + day + variant * step[slot]) % pool.length + pool.length) % pool.length);
+    // Combinatorial mixing: seeded Fisher-Yates permutation per slot+variant.
+    // Pool>=7 => P(n,7) ordered weeks per slot; 4 slots x fruit/veg/treat
+    // rotations => effectively no repeat cycle in normal use.
+    let seed = (variant * 2654435761 + MEAL_SLOTS.indexOf(slot) * 40503 + inp.cycleDay * 97) >>> 0;
+    const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const perm = pool.map((_, i) => i);
+    for (let i = perm.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    const idx = Array.from({length:7}, (_, day) => perm[day % perm.length]);
     for (let day = 0; day < 7; day++){
       const count = Math.max(0, Math.floor(+swaps[day + ":" + slot] || 0));
       if (!count || pool.length < 2) continue;
@@ -290,8 +295,8 @@ function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offse
     const dishName = dish ? dish.name : pickOld(region[slot]);
     const portion = cfPortion(dishName, goal, slot);
     const items = dish
-      ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]).concat(swap?[swap]:[])
-      : [dishName, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]);
+      ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot, "🥦 Veg/fruit combo: "+(((region.vegetables||[])[(offset+(inp.variant||0)*3+MEAL_SLOTS.indexOf(slot))%(region.vegetables||[1]).length]||"seasonal sabzi")+" + "+((region.fruits||[])[(offset+(inp.variant||0))%(region.fruits||[1]).length]||"fruit"))].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]).concat(swap?[swap]:[])
+      : [dishName, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot, "🥦 Veg/fruit combo: "+(((region.vegetables||[])[(offset+(inp.variant||0)*3+MEAL_SLOTS.indexOf(slot))%(region.vegetables||[1]).length]||"seasonal sabzi")+" + "+((region.fruits||[])[(offset+(inp.variant||0))%(region.fruits||[1]).length]||"fruit"))].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]);
     return {name, slot, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100),
       carbsG: Math.floor(carbs*protShare/100),
       nutrients: dish ? dish.nutrients.split(", ").concat(MEAL_NUTRIENTS[name]||[]) : (MEAL_NUTRIENTS[name]||[]),
@@ -354,7 +359,7 @@ function buildPlan(inp){
   const assignments = dishAssignments({...inp, variant, dislikedDishes, mealSwaps}, region);
   const FOCUS = {menstrual:["Iron+vitamin C dal/saag+lemon","Omega-3+magnesium flaxseed/banana","Vitamin A carrot/pumpkin/greens","B12+protein curd/egg/soya","Folate greens+pulses","Calcium ragi/curd/til","Vitamin C guava/citrus+iron"],follicular:["Protein+fermented curd/idli","Fibre sprouts+fruit","Vitamin A greens+carrot","Omega-3 flaxseed","Niacin B3 peanuts+grains","Iron+lemon dal","Calcium curd/ragi"],ovulation:["Antioxidant fruit","Greens+vitamin C","Omega-3 fish/flaxseed","Folate pulses+greens","Vitamin E nuts/seeds","Potassium banana/coconut water","Protein every meal"],luteal:["Magnesium banana+nuts","Calcium curd/soya","Complex carbs millets","B6 chickpeas+banana","Omega-3 flaxseed/walnuts","Iron+vitamin C","Planned treat+protein dinner"]};
   const weekPlan = Array.from({length:7},(_,i)=>{ const cd=(inp.cycleDay-1+i)%inp.cycleLength+1; const ph=phaseFor(cd,inp.cycleLength);
-    return {day:i+1,cycleDay:cd,phase:ph,meals:mealsFor(inp,region,goal,nourishing,protein,carbs,inp.cycleDay,i,ph,assignments[i]),fruit:(region.fruits||[])[i%(region.fruits||[1]).length]||"",nutrientFocus:FOCUS[ph][i%7]}; });
+    return {day:i+1,cycleDay:cd,phase:ph,meals:mealsFor(inp,region,goal,nourishing,protein,carbs,inp.cycleDay,i,ph,assignments[i]),fruit:(region.fruits||[])[(i+variant*2)%(region.fruits||[1]).length]||"",nutrientFocus:FOCUS[ph][(i+variant)%7]}; });
   const meals = weekPlan[0].meals; // today == day 1 of the chart, swaps included
   const catalogue = region.treats.concat(TREATS);
   const matched = [], rest = [];
@@ -371,7 +376,7 @@ function buildPlan(inp){
     macros: {proteinG: protein, carbsG: carbs, fatG: fat, fibreG: fibre},
     weeklyChangeKg: Math.round(weekly * 100) / 100, weeksToGoal: weeks,
     meals, variant, dislikedDishes, mealSwaps,
-    treatOptions: matched.concat(rest).slice(0, 6),
+    treatOptions: matched.concat(rest.slice(variant % Math.max(1,rest.length)).concat(rest.slice(0, variant % Math.max(1,rest.length)))).slice(0, 6),
     goal, state: stateName, region: region.name, staples: region.staples, ironFoods: region.ironFoods, regionFoods: region, weekPlan, nutrients: NUTRIENTS, pcosGuide: inp.pcos ? PCOS : null,
     currentBmi: Math.round(bmi * 10) / 10, bmiCategory: bmiCat,
     india: {
