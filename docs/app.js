@@ -118,16 +118,40 @@ function validate(inp){
   bad(bmi < 18.5, "Goal weight implies a BMI of " + bmi.toFixed(1) + ", below the healthy range (18.5+); please choose a higher goal or talk to a clinician.");
 }
 const MEAL_NUTRIENTS = {Breakfast:["protein","complex carbs","fibre","B1/B3 niacin","vitamin C fruit"],Lunch:["protein","carbs","iron+folate","vitamin A beta-carotene","vitamin C lemon/salad","potassium"],"Planned snack":["protein/fibre","magnesium","vitamin C fruit","healthy fats"],Dinner:["protein","complex carbs","calcium","omega-3 if flaxseed/fish","vitamin K greens"]};
+function dishPool(region, slot, diet){
+  const lib = (typeof CF_DISHES!=="undefined" && CF_DISHES[region.id]) ? CF_DISHES[region.id][slot] : null;
+  if(!lib) return null;
+  const ok = d => diet==="non_vegetarian" ? true
+    : diet==="eggetarian" ? !d.tags.includes("n")
+    : diet==="vegan" ? (d.tags.includes("v") && !/[Den]/.test(d.tags))
+    : !/[en]/.test(d.tags); // vegetarian
+  const pool = lib.filter(ok);
+  return pool.length ? pool : lib;
+}
 function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offset, phaseOverride){
-  const pick = opts => opts[(cycleDay - 1 + offset) % opts.length];
+  // Rotate through >=7 authentic regional dishes per slot: a 7-day chart
+  // never repeats a dish within a slot (offset = day index).
+  const pickDish = slot => { const pool=dishPool(region,slot,inp.diet);
+    return pool ? pool[(cycleDay - 1 + offset) % pool.length] : null; };
+  const pickOld = opts => opts[(cycleDay - 1 + offset) % opts.length];
   const prot = region.protein[inp.diet];
   const phase = phaseOverride || phaseFor(cycleDay, inp.cycleLength);
   const note = cycleNote(phase, region);
-  const mk = (name, share, protShare, dish, extra, why) => ({name, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100), carbsG: Math.floor(carbs*protShare/100), nutrients: MEAL_NUTRIENTS[name]||[], items:[dish,"Protein: "+prot].concat(extra?[extra]:[]), why, portionGuide: portionGuide(goal), cycleNote: note});
-  return [mk("Breakfast",.27,30,pick(region.breakfast),"Tea/coffee with little or no sugar","Local breakfast + protein first."),
-   mk("Lunch",.35,35,pick(region.lunch),"Salad/vegetables half the plate","Biggest meal, your region's kitchen."),
-   mk("Planned snack",.13,10,pick(region.snack),"","Planned snack prevents evening binge."),
-   mk("Dinner",.25,25,pick(region.dinner),"","Lighter, protein-anchored.")];
+  const mk = (name, share, protShare, slot, extra, why) => {
+    const dish = pickDish(slot);
+    const swap = (dish && inp.diet==="vegan" && dish.tags.includes("d")) ? "Vegan swap: curd/milk/ghee -> soya curd / oil" : "";
+    const items = dish
+      ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "Protein: "+prot].concat(extra?[extra]:[]).concat(swap?[swap]:[])
+      : [pickOld(region[slot]),"Protein: "+prot].concat(extra?[extra]:[]);
+    return {name, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100),
+      carbsG: Math.floor(carbs*protShare/100),
+      nutrients: dish ? dish.nutrients.split(", ").concat(MEAL_NUTRIENTS[name]||[]) : (MEAL_NUTRIENTS[name]||[]),
+      dish, items, why, portionGuide: portionGuide(goal), cycleNote: note};
+  };
+  return [mk("Breakfast",.27,30,"breakfast","Tea/coffee with little or no sugar","Local breakfast + protein first."),
+   mk("Lunch",.35,35,"lunch","Salad/vegetables half the plate","Biggest meal, your region's kitchen."),
+   mk("Planned snack",.13,10,"snack","","Planned snack prevents evening binge."),
+   mk("Dinner",.25,25,"dinner","","Lighter, protein-anchored.")];
 }
 function buildPlan(inp){
   validate(inp);
@@ -215,7 +239,7 @@ function buildPlan(inp){
   };
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA};
+if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA, dishPool};
 
 if (typeof document !== "undefined"){
   const f = document.getElementById("f"), out = document.getElementById("out"),
@@ -264,7 +288,8 @@ if (typeof document !== "undefined"){
     <p class="muted">Local staples: ${esc(p.staples.join(", "))}. Local iron foods: ${esc(p.ironFoods.join(", "))}.</p>
     <h2>Today's meals</h2>
     ${p.meals.map(m => `<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.proteinG}g protein</h3>
-      <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul><p class="muted">${esc(m.why)}</p>
+      <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
+      ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}<p class="muted">${esc(m.why)}</p>
       <p class="muted">🧬 ${esc((m.nutrients||[]).join(" · "))} · ${m.carbsG}g carbs</p><p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></div>`).join("")}
     <h2>Indian reference values (ICMR-NIN)</h2>
     <p class="muted">BMI ${p.currentBmi} — ${esc(p.bmiCategory)}. Iron RDA ${p.india.ironMg}mg · calcium ${p.india.calciumMg}mg · salt ≤${p.india.saltMaxG}g · added sugar ≤${p.india.sugarMaxG}g · cooking oil ~${p.india.oilG}g today.</p>
@@ -273,7 +298,7 @@ if (typeof document !== "undefined"){
     <h2>Pick your treat (fits ${p.treatCalories} kcal)</h2>
     ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
     <h2>Your 7-day chart (${esc(p.region)})</h2>
-    ${p.weekPlan.map(d=>`<div class="meal"><h3>Day ${d.day} · cycle day ${d.cycleDay} · ${esc(d.phase)}</h3><p class="muted">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p><ul>${d.meals.map(m=>"<li><b>"+esc(m.name)+"</b> ("+m.calories+" kcal, "+m.proteinG+"g protein, "+m.carbsG+"g carbs): "+esc(m.items[0])+"<br><span class=muted>"+esc(m.nutrients.join(" · "))+"</span></li>").join("")}</ul></div>`).join("")}
+    ${p.weekPlan.map(d=>`<div class="meal"><h3>Day ${d.day} · cycle day ${d.cycleDay} · ${esc(d.phase)}</h3><p class="muted">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p><ul>${d.meals.map(m=>"<li><b>"+esc(m.name)+"</b> ("+m.calories+" kcal, "+m.proteinG+"g protein, "+m.carbsG+"g carbs): "+esc(m.items[0])+(m.dish?"<br><span class=muted>👩‍🍳 "+esc(m.dish.how)+" · gives: "+esc(m.dish.nutrients)+"</span>":"")+"<br><span class=muted>"+esc(m.nutrients.join(" · "))+"</span></li>").join("")}</ul></div>`).join("")}
     ${p.pcosGuide?`<h2>${esc(p.pcosGuide.headline)}</h2><p><b>Plate:</b> ${p.pcosGuide.plate.map(esc).join(" · ")}</p><p><b>Favour:</b> ${p.pcosGuide.favour.map(esc).join(" · ")}</p><p><b>Limit, not ban:</b> ${p.pcosGuide.limit.map(esc).join(" · ")}</p><p><b>Swaps:</b> ${p.pcosGuide.swaps.map(esc).join(" · ")}</p><p class="muted">🏃 ${esc(p.pcosGuide.movement)}</p><p class="muted">${p.pcosGuide.myths.map(esc).join(" ")}</p><div class="warn">${esc(p.pcosGuide.note)}</div>`:""}
     <h2>Everything from your region</h2>
     ${["fruits","vegetables","greens","pulses","grains","nutsSeeds","fermented"].map(k=>p.regionFoods[k]?`<p><b style="text-transform:capitalize">${k.replace("nutsSeeds","nuts & seeds")}:</b> ${p.regionFoods[k].map(x=>'<span class="chip">'+esc(x)+"</span>").join("")}</p>`:"").join("")}

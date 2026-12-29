@@ -80,6 +80,24 @@ button.secondary{width:auto;padding:10px 16px;margin-top:8px}@media print{header
 <button id="print-btn" style="width:auto;margin:0;padding:12px 20px">Print / PDF</button></p>
 <h2 data-en="Grocery list (7 days)">Grocery list (7 days)</h2><div id="grocery"></div>
 <h2 data-en="Budget meals">Budget meals</h2><div id="budget-out"></div></section>
+<section class="card wide" id="plate-card"><h2 data-en="📸 How many calories on my plate?">📸 How many calories on my plate?</h2>
+<p class="muted">Not sure what you just ate adds up to? Add a photo of your plate, tap the foods you can see, slide portions to match — get an approximate total. Works fully on your phone, no account, photo never leaves your device (unless you use your own AI key below).</p>
+<label>Plate photo</label><input id="plate-photo" type="file" accept="image/*" capture="environment">
+<img id="plate-preview" alt="Your plate" style="display:none;max-width:100%;border-radius:12px;margin:10px 0">
+<p class="muted" id="plate-status"></p>
+<div id="plate-presets"></div>
+<label>Add a food from your plate</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="plate-search" list="plate-foods" placeholder="Start typing: roti, dal, dosa, biryani…" style="flex:1;min-width:200px"><datalist id="plate-foods"></datalist>
+<button id="plate-add" type="button" style="width:auto;margin:0;padding:10px 18px">Add</button></div>
+<div id="plate-items"></div><div id="plate-total"></div>
+<details style="margin-top:12px"><summary><b>Optional: let AI spot the foods (your own key)</b></summary>
+<p class="muted">CycleFuel has no server and no AI key. If you have an OpenAI-compatible API key, paste it here and the resized photo is sent to <em>your</em> endpoint to pre-fill the list — you still check and adjust portions. Without a key, manual adding above works just as well.</p>
+<label>API key (yours)</label><input id="plate-ai-key" type="password" autocomplete="off" placeholder="sk-…">
+<label><input id="plate-ai-remember" type="checkbox" style="width:auto"> Remember key on this device only</label>
+<div class="row"><div><label>Endpoint</label><input id="plate-ai-endpoint" placeholder="https://api.openai.com/v1/chat/completions"></div>
+<div><label>Model</label><input id="plate-ai-model" placeholder="gpt-4o-mini"></div></div>
+<button id="plate-ai" type="button" style="width:auto;padding:12px 20px">✨ AI, spot my plate</button></details>
+<p class="muted" style="font-size:13px">⚠️ Approximation only: home portions, oil/ghee and restaurant recipes vary a lot, so treat the range (±25%) as the honest answer, not the single number. Not medical advice; if tracking starts to feel stressful, stop tracking and use the plate method instead. 🌸</p></section>
 <section class="card wide"><h2 data-en="Daily tracker">Daily tracker</h2>
 <div class="row"><div><label data-en="Water (glasses)">Water (glasses)</label><input id="trk-water" type="number" min="0" value="0"></div>
 <div><label data-en="Sleep (hours)">Sleep (hours)</label><input id="trk-sleep" type="number" min="0" max="24" step="0.5"></div></div>
@@ -98,9 +116,12 @@ button.secondary{width:auto;padding:10px 16px;margin-top:8px}@media print{header
 <footer><p id="disc">General nutrition education only — not medical advice. If you are pregnant, breastfeeding, have PCOS/endometriosis, diabetes, or an eating-disorder history, please talk to a doctor or registered dietitian first.</p>
 <p>Built with ICMR-NIN reference data (RDA 2020, Dietary Guidelines 2024, My Plate), IFCT 2017 and NFHS-5 context. Open source: <a href="https://github.com/SamantaRaichand1/cyclefuel">github.com/SamantaRaichand1/cyclefuel</a></p></footer>
 <script src="extra.js"></script>
+<script src="dishes.js"></script>
 <script src="app.js"></script>
 <script src="i18n.js"></script>
 <script src="features.js"></script>
+<script src="photo.js"></script>
+<script src="library.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 (function(){

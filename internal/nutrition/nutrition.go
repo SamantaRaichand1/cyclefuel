@@ -192,7 +192,10 @@ type Meal struct {
 	// Nutrients this meal is designed to deliver (food sources named).
 	Nutrients []string `json:"nutrients,omitempty"`
 	Items     []string `json:"items"`
-	Why       string   `json:"why"`
+	// Dish is the authentic regional dish for this slot (native-script name,
+	// ingredients, how it is made, women-focused nutrients). v0.4.
+	Dish *Dish  `json:"dish,omitempty"`
+	Why  string `json:"why"`
 	// Regional detail (v0.2): locally available staples, how the same dish
 	// is portioned for lose/maintain/gain, and the cycle-phase note.
 	LocalIngredients []string `json:"local_ingredients,omitempty"`
