@@ -14,10 +14,10 @@ const CF_PLATE = [
 ["Paratha (plain)","पराठा","1 medium",175,4,26],["Aloo paratha","आलू पराठा","1 medium + curd extra",240,5,36],
 ["Naan (butter)","बटर नान","1",280,7,45],["Puri","पूरी","1",115,2,13],["Bhatura","भटूरा","1 large",290,5,38],
 ["Jowar bhakri","ज्वारीची भाकरी","1",120,3,24],["Bajra roti","बाजरा रोटी","1",130,3,24],["Ragi mudde / sangati","ರಾಗಿ ಮುದ್ದೆ","1 ball (~120g)",150,3,33],
-["Cooked rice","चावल","1 katori (~150g cooked)",195,4,44],["Brown / millet rice","मिलेट चावल","1 katori cooked",170,4,35],
+["Cooked rice","चावल","1 katori cooked 150g = 50g raw rice (raw 365 vs cooked 130 kcal/100g)",195,4,44],["Brown / millet rice","मिलेट चावल","1 katori cooked",170,4,35],
 ["Khichdi","खिचड़ी","1 bowl",300,10,48],["Veg biryani","वेज बिरयानी","1 plate (~300g)",450,10,70],
 ["Chicken biryani","चिकन बिरयानी","1 plate (~300g)",550,28,65],["Egg biryani","अंडा बिरयानी","1 plate",480,16,68],
-["Dal tadka","दाल तड़का","1 katori",140,7,18],["Dal makhani","दाल मखनी","1 katori",260,10,24],
+["Dal tadka","दाल तड़का","1 katori cooked ~150g = ~30g dry dal + tadka",140,7,18],["Dal makhani","दाल मखनी","1 katori",260,10,24],
 ["Rajma / chole","राजमा / छोले","1 katori",210,9,30],["Sambar","सांबार","1 katori",110,5,15],
 ["Rasam","रसम","1 katori",60,2,9],["Kadhi","कढ़ी","1 katori",130,5,12],
 ["Mixed veg sabzi","मिक्स सब्ज़ी","1 katori, home oil",150,4,16],["Aloo sabzi","आलू सब्ज़ी","1 katori",190,3,26],
@@ -51,6 +51,11 @@ const CF_PLATE = [
 ["Salad (no dressing)","सलाद","1 bowl",50,2,9],["Coconut chutney","नारियल चटनी","2 tbsp",90,1,4],
 ["Ghee / oil (added)","घी / तेल","1 tsp",45,0,0],["Sugar","चीनी","1 tsp",20,0,5]
 ];
+/* Raw vs cooked: NEVER same per-100g. [food, raw kcal/100g, cooked kcal/100g, cooked g per 100g raw] */
+const CF_RAW_COOKED=[["White rice",365,130,285],["Brown rice",367,123,300],["Toor dal",343,105,320],["Moong dal",348,105,330],["Masoor dal",352,113,305],["Rajma",333,127,260],["Chana",378,164,230],["Poha",346,170,200],["Chicken breast",120,165,73]];
+function cfRawCooked(food,grams,state){const f=CF_RAW_COOKED.find(x=>x[0]===food);if(!f)return null;
+ const kcal100=state==="raw"?f[1]:f[2];const other=state==="raw"?grams*f[3]/100:grams*100/f[3];
+ return {kcal:Math.round(grams*kcal100/100),otherGrams:Math.round(other),rawKcal100:f[1],cookedKcal100:f[2]};}
 function cfEstimate(items){
   let kcal=0, protein=0, carbs=0;
   for(const it of items){ const f=CF_PLATE[it.i]; if(!f) continue; const q=(it.qty||1)*(it.portion||1);
@@ -58,7 +63,7 @@ function cfEstimate(items){
   return {kcal:Math.round(kcal), protein:Math.round(protein), carbs:Math.round(carbs),
           low:Math.round(kcal*0.75/10)*10, high:Math.round(kcal*1.25/10)*10};
 }
-if (typeof module!=="undefined" && module.exports) module.exports={CF_PLATE, cfEstimate};
+if (typeof module!=="undefined" && module.exports) module.exports={CF_PLATE, cfEstimate, CF_RAW_COOKED, cfRawCooked};
 
 if (typeof document!=="undefined"){
 (function(){

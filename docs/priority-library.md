@@ -1,0 +1,54 @@
+# Priority library — read first, in this order
+
+Public summaries/PDFs only; books are cited by title, never copied.
+
+1. **ICMR-NIN Dietary Guidelines for Indians 2024** — 17 guidelines, My Plate.
+2. **IFCT 2017** (Indian Food Composition Tables) — raw ingredient values.
+3. **Nutritive Value of Indian Foods** (NIN) — classic composition reference.
+4. **Nutrient Requirements for Indians: RDA/EAR 2020** — how much of each nutrient.
+5. **What India Eats** (ICMR-NIN) — actual Indian intake patterns.
+6. **My Plate for the Day** — 2000 kcal raw weights: cereals/millets 250g,
+   pulses 85g, milk/curd 300ml, vegetables/greens 400g, fruits 100g,
+   nuts/seeds 35g, fats/oils 27g; cereals ≤45% energy, sugar <5%, salt ≤5g.
+7. **Know Your Vegetables** (NIN) — vegetable nutrients/seasonality.
+8. **Nutrition, Lifestyle & Immunity** (NIN public guidance).
+9. Rujuta Diwekar books (public summaries): *Don't Lose Your Mind, Lose
+   Your Weight; Indian Superfoods; The 12-Week Fitness Project*.
+10. Ishi Khosla books (public summaries): *Is Wheat Killing You?; The
+    Diet Doctor; The Gluten-Free Guide*.
+11. Ghafoorunissa & Kamala Krishnaswamy (NIN fats/guidelines research,
+    public papers — see expert-sources.md).
+
+## Subjects 1–12 to study daily
+1 Cereals & rice varieties · 2 Millets · 3 Pulses/legumes · 4 Vegetables
+5 Green leafy vegetables · 6 Fruits · 7 Nuts & seeds · 8 Oils/fats/ghee
+9 Milk/curd/paneer · 10 Egg/fish/meat · 11 Spices & functional foods
+12 Regional dietary patterns & recipes
+
+## CRUCIAL: raw ≠ cooked (never use the same per-100g value)
+
+Cooking adds/removes water; calories stay (oil/ghee adds). IFCT values are
+mostly **raw**. Plate portions are **cooked**. Match weight to entry.
+
+| Food | Raw/dry per 100g | Cooked per 100g | 100g raw → cooked |
+|---|---|---|---|
+| White rice | ~365 kcal, ~7g protein, ~80g carbs | ~130 kcal, ~2.7g protein, ~28g carbs | ~280–300g |
+| Brown rice | ~367 kcal | ~123 kcal | ~300g |
+| Toor dal | ~343 kcal, ~22g protein | ~90–121 kcal (thin–thick) | ~285g+ water |
+| Moong dal | ~348 kcal, ~24g protein | ~105 kcal | ~330g |
+| Masoor dal | ~352 kcal, ~25g protein | ~111–116 kcal | ~305g |
+| Rajma/chana | ~333–378 kcal | ~127–164 kcal | ~230g |
+| Poha (dry→dish) | ~346 kcal | ~170 kcal | ~2× |
+| Atta→roti | ~340 kcal/100g flour | 1 roti (30g flour) ~95 kcal | flour weight rules |
+| Chicken breast | ~120 kcal/100g raw | ~165 kcal/100g roasted | 100g raw → ~73g |
+
+Rules in CycleFuel:
+- Rice portion: **1 katori cooked 150g = ~50g raw = ~195 kcal** (not 365×1.5).
+- Dal portion: 1 katori cooked ~150g ≈ 30g dry dal + tadka oil ≈ 140 kcal.
+- Grocery/My Plate quantities are **raw weights**; meal quantities show
+  **cooked + raw equivalent**; estimator portions are cooked servings.
+- Oil/ghee: 1 tsp ≈ 45 kcal, added on top — biggest variable, ±25% range.
+- Sources: USDA FoodData Central raw/cooked entries via
+  https://usesatis.com/guides/raw-vs-cooked-weight/ and
+  https://www.renzy.app/en/cooked-to-raw-calculator ; ICMR-NIN My Plate
+  raw weights via Dietary Guidelines 2024 summaries. Home water/oil varies.
