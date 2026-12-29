@@ -94,6 +94,100 @@ function regionForState(state){
   for (const r of DATA.regions) if (r.states.includes(state)) return {region: r, stateName: state};
   throw new Error("State not recognised: " + state);
 }
+/* Exact quantities for every dish, scaled by goal. Paratha and other
+   oil-fried breads/snacks are labelled occasional / treat-leaning — they
+   are NOT presented as healthy staples — with a healthier swap and a
+   frequency limit. Quantities are home measures: pieces, grams (raw
+   flour/rice where stated), cups/katori cooked, tsp oil/ghee total. */
+function cfPortion(dishName, goal, slot){
+  const n = (" " + String(dishName||"").toLowerCase() + " ");
+  const g = goal === "lose" ? 0 : goal === "gain" ? 2 : 1; // index lose/maintain/gain
+  const pick = a => a[g];
+  const veg = pick(["vegetables/salad 200g (half plate)","vegetables/salad 150-200g","vegetables/salad 150g"]);
+  const dal = pick(["dal/protein 1.5 katori (300ml cooked)","dal/protein 1.5 katori (300ml cooked)","dal/protein 2 katori (400ml cooked)"]);
+  let quantity, label = "", swap = "";
+  const has = re => re.test(n);
+  if (has(/paratha|parantha|thepla|thalipeeth/)){
+    label = "⚠️ Occasional, treat-leaning — paratha is fried in oil/ghee, so it is not a healthy daily staple. Keep to max 1-2 times/week and count it against your treat budget, not as a health food.";
+    swap = "Healthier swap most days: dry-roti (no oil) with the same filling, moong-dal chilla (1 tsp oil), or sattu/methi roti roasted dry.";
+    quantity = pick([
+      "1 small paratha only (60g flour dough, max 1 tsp oil/ghee total for cooking) + curd/soya curd 100g + " + veg,
+      "1 medium paratha (80g flour dough, max 1.5 tsp oil/ghee total) + curd/soya curd 100g + " + veg,
+      "2 small parathas (60g flour dough each, max 2 tsp oil/ghee total) + curd/soya curd 150g + " + veg]);
+  } else if (has(/puri|poori|bhatura|kachori|samosa|pakora|pakoda|vada|bonda|fritter|luchi|kachuri|nimki|mathri|chakli|murukku|farsan|namkeen|bhujia|sev\b|chivda|mixture/)){
+    label = "⚠️ Occasional, treat-leaning — deep-fried. Max 1-2 times/week, inside your treat budget, not a daily staple.";
+    swap = "Healthier swap most days: roasted chana/makhana 30g, sprout chaat 1 katori (150g), or air-fried/baked version with 1 tsp oil.";
+    quantity = pick([
+      "2 small pieces (about 60g total) + " + dal + " + " + veg,
+      "3 small pieces (about 90g total) + " + dal + " + " + veg,
+      "4 small pieces (about 120g total) + " + dal + " + " + veg]);
+  } else if (has(/biryani|pulao|pulav|tehri|fried rice|hakka|noodles|chowmein|thukpa|maggi/)){
+    label = "🍚 Rice/noodle dish — tasty and filling, but easy to overeat; the measured portion below is the point. Oil in cooking: max 1 tsp per person.";
+    swap = "Lighter swap: half rice + half millets/cauliflower rice, double vegetables, raita instead of extra oil/ghee.";
+    quantity = pick([
+      "1 cup cooked (150g; 50g raw rice) + raita/curd 100g + " + veg,
+      "1.5 cups cooked (225g; 75g raw rice) + raita/curd 100g + " + veg,
+      "2 cups cooked (300g; 100g raw rice) + raita/curd 150g + " + veg]);
+  } else if (has(/khichdi|khichuri|pongal|bisi bele|dalia|daliya|upma|poha|chura|aval|beaten rice|porridge|kanji|gruel|lapsi|dal bati|baati|bafla|litti|chokha/)){
+    quantity = pick([
+      "1 katori cooked (200g; about 50g raw grain+dal) + 1 tsp ghee/oil max + " + veg + " + curd/soya curd 100g",
+      "1.5 katori cooked (300g; about 75g raw grain+dal) + 1 tsp ghee/oil max + " + veg + " + curd/soya curd 100g",
+      "2 katori cooked (400g; about 100g raw grain+dal) + 2 tsp ghee/oil + " + veg + " + curd/soya curd 150g"]);
+    if (has(/litti|baati|bafla/)) quantity = pick([
+      "2 small pieces (50g flour dough each, baked, max 1 tsp ghee total — do not dip in ghee) + " + dal + " + chokha/sabzi 150g",
+      "2 medium pieces (60g flour dough each, baked, max 1.5 tsp ghee total) + " + dal + " + chokha/sabzi 150g",
+      "3 medium pieces (60g flour dough each, baked, max 2 tsp ghee total) + " + dal + " + chokha/sabzi 150g"]);
+  } else if (has(/idli|idly/)){
+    quantity = pick(["2 idli (about 80g) + sambar 1.5 katori (300ml) + chutney 2 tbsp (30g)",
+      "3 idli (about 120g) + sambar 1.5 katori (300ml) + chutney 2 tbsp (30g)",
+      "4 idli (about 160g) + sambar 2 katori (400ml) + chutney 3 tbsp (45g)"]);
+  } else if (has(/dosa|dosai|dose|pesarattu|chilla|cheela|uttapam|appam|puttu|paniyaram|paddu|akki rotti|rotti\b/)){
+    quantity = pick(["1 large or 2 small (about 80g batter; max 1 tsp oil total) + sambar/dal 1.5 katori (300ml) + chutney 2 tbsp (30g) + " + veg,
+      "2 medium (about 120g batter; max 1.5 tsp oil total) + sambar/dal 1.5 katori (300ml) + chutney 2 tbsp (30g) + " + veg,
+      "2 large or 3 medium (about 160g batter; max 2 tsp oil total) + sambar/dal 2 katori (400ml) + chutney 3 tbsp (45g) + " + veg]);
+    if (has(/puttu/)) quantity = pick(["1 cup puttu (150g cooked; 60g raw rice flour) + kadala/dal 1.5 katori (300ml) + banana 1 small",
+      "1.5 cups puttu (225g cooked; 90g raw rice flour) + kadala/dal 1.5 katori (300ml) + banana 1 medium",
+      "2 cups puttu (300g cooked; 120g raw rice flour) + kadala/dal 2 katori (400ml) + banana 1 medium"]);
+  } else if (has(/roti|chapati|phulka|bhakri|mudde|pav\b|bread|naan|kulcha|missi|makki|bajra roti|jowar/)){
+    const main = slot === "lunch" || slot === "dinner";
+    quantity = main ? pick([
+      "2 small roti/bhakri (30g flour each, 60g total, dry-roasted, no ghee/oil on top) + " + dal + " + sabzi 200g + salad 100g",
+      "2-3 roti/bhakri (30g flour each, 60-90g total, max 1 tsp ghee/oil total if used) + " + dal + " + sabzi 200g + salad 100g",
+      "3-4 roti/bhakri (30g flour each, 90-120g total, 1-2 tsp ghee/oil) + " + dal + " + sabzi 200g + salad 100g"])
+    : pick([
+      "1-2 small roti (30g flour each, dry-roasted, no ghee) + sabzi/dal 1 katori (200g) + " + veg,
+      "2 roti (30g flour each, max 1 tsp ghee/oil total) + sabzi/dal 1 katori (200g) + " + veg,
+      "3 roti (30g flour each, 1-2 tsp ghee/oil) + sabzi/dal 1.5 katori (300g) + " + veg]);
+    if (has(/mudde/)) quantity = pick(["1 ragi mudde (about 150g cooked; 50g ragi flour) + sambar/dal 1.5 katori (300ml) + palya/sabzi 200g",
+      "1 large ragi mudde (about 200g cooked; 70g ragi flour) + sambar/dal 1.5 katori (300ml) + palya/sabzi 200g",
+      "2 small ragi mudde (about 300g cooked; 100g ragi flour) + sambar/dal 2 katori (400ml) + palya/sabzi 200g"]);
+  } else if (has(/rice|bhaat|chawal|annam|sadam|pakhala|curd rice|lemon rice|tamarind rice|jeera rice/)){
+    quantity = pick([
+      "1 cup cooked rice (150g; 50g raw) + " + dal + " + sabzi 200g + salad 100g, oil in cooking max 1 tsp",
+      "1.5 cups cooked rice (225g; 75g raw) + " + dal + " + sabzi 200g + salad 100g, oil in cooking max 1 tsp",
+      "2 cups cooked rice (300g; 100g raw) + " + dal + " + sabzi 200g + salad 100g, oil in cooking 1-2 tsp"]);
+  } else if (slot === "snack" || has(/chaat|sundal|usal|makhana|chana|peanut|sprout|fruit|banana|guava|papaya|ladoo|laddu|barfi|halwa|payasam|kheer|doi|sweet|jalebi|mithai/)){
+    quantity = pick([
+      "1 small katori (100-120g) or roasted chana/makhana/peanuts 30g (small handful) + fruit 1 medium (150g); no extra oil/sugar",
+      "1 katori (150g) or roasted chana/makhana/peanuts 30-40g + fruit 1 medium (150g)",
+      "1.5 katori (200g) or nuts/peanuts 40g + fruit 1 medium (150g) + milk/soya milk 200ml"]);
+    if (has(/ladoo|laddu|barfi|halwa|payasam|kheer|jalebi|mithai|sweet/)){
+      label = "🍬 Sweet/treat — planned inside your treat budget, not a health snack. Max 1 small piece on treat days.";
+      quantity = pick(["1 small piece (30g) or half katori (100ml), inside today's treat budget",
+        "1 piece (40g) or half katori (100ml), inside today's treat budget",
+        "1-2 small pieces (40-60g) or 1 small katori (150ml), inside today's treat budget"]);
+    }
+  } else {
+    // Dal / curry / sabzi / stew / soup-led dish.
+    quantity = pick([
+      "1.5 katori (300g cooked; max 1 tsp oil/ghee in cooking) + cereal: 2 small roti (60g flour) OR 1 cup cooked rice (150g) + " + veg,
+      "1.5-2 katori (300-400g cooked; max 1 tsp oil/ghee) + cereal: 2-3 roti (60-90g flour) OR 1.5 cups cooked rice (225g) + " + veg,
+      "2 katori (400g cooked; 1-2 tsp oil/ghee) + cereal: 3-4 roti (90-120g flour) OR 2 cups cooked rice (300g) + " + veg]);
+  }
+  return {quantity, label, swap};
+}
+if (typeof window !== "undefined") window.cfPortion = cfPortion;
+
 function portionGuide(goal){
   if (goal === "lose") return "Lose: keep the dish, shrink the cereal (rice/roti/bread) by about one-third, double the vegetables/salad, keep dal/protein full, oil/ghee measured (1 tsp per dish). You should still leave the table full.";
   if (goal === "gain") return "Gain: keep the dish, add one extra cereal portion plus 1 tsp ghee/oil or a handful of peanuts/coconut, and finish the protein. Add a milk/soya-milk or peanut-butter snack if appetite is low — gain slowly, mostly muscle with strength training.";
@@ -140,13 +234,15 @@ function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offse
   const mk = (name, share, protShare, slot, extra, why) => {
     const dish = pickDish(slot);
     const swap = (dish && inp.diet==="vegan" && dish.tags.includes("d")) ? "Vegan swap: curd/milk/ghee -> soya curd / oil" : "";
+    const dishName = dish ? dish.name : pickOld(region[slot]);
+    const portion = cfPortion(dishName, goal, slot);
     const items = dish
-      ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "Protein: "+prot].concat(extra?[extra]:[]).concat(swap?[swap]:[])
-      : [pickOld(region[slot]),"Protein: "+prot].concat(extra?[extra]:[]);
+      ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]).concat(swap?[swap]:[])
+      : [dishName, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]);
     return {name, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100),
       carbsG: Math.floor(carbs*protShare/100),
       nutrients: dish ? dish.nutrients.split(", ").concat(MEAL_NUTRIENTS[name]||[]) : (MEAL_NUTRIENTS[name]||[]),
-      dish, items, why, portionGuide: portionGuide(goal), cycleNote: note};
+      dish, items, why, quantity: portion.quantity, healthLabel: portion.label, healthierSwap: portion.swap, portionGuide: portionGuide(goal), cycleNote: note};
   };
   return [mk("Breakfast",.27,30,"breakfast","Tea/coffee with little or no sugar","Local breakfast + protein first."),
    mk("Lunch",.35,35,"lunch","Salad/vegetables half the plate","Biggest meal, your region's kitchen."),
@@ -239,7 +335,7 @@ function buildPlan(inp){
   };
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA, dishPool};
+if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA, dishPool, cfPortion};
 
 if (typeof document !== "undefined"){
   const f = document.getElementById("f"), out = document.getElementById("out"),
@@ -289,7 +385,7 @@ if (typeof document !== "undefined"){
     <h2>Today's meals</h2>
     ${p.meals.map(m => `<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.proteinG}g protein</h3>
       <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
-      ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}<p class="muted">${esc(m.why)}</p>
+      ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}<p><b>⚖️ Quantity (${esc(p.goal)}):</b> ${esc(m.quantity||"")}</p>${m.healthLabel?`<div class="warn">${esc(m.healthLabel)}${m.healthierSwap?"<br>"+esc(m.healthierSwap):""}</div>`:""}<p class="muted">${esc(m.why)}</p>
       <p class="muted">🧬 ${esc((m.nutrients||[]).join(" · "))} · ${m.carbsG}g carbs</p><p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></div>`).join("")}
     <h2>Indian reference values (ICMR-NIN)</h2>
     <p class="muted">BMI ${p.currentBmi} — ${esc(p.bmiCategory)}. Iron RDA ${p.india.ironMg}mg · calcium ${p.india.calciumMg}mg · salt ≤${p.india.saltMaxG}g · added sugar ≤${p.india.sugarMaxG}g · cooking oil ~${p.india.oilG}g today.</p>
@@ -298,7 +394,7 @@ if (typeof document !== "undefined"){
     <h2>Pick your treat (fits ${p.treatCalories} kcal)</h2>
     ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
     <h2>Your 7-day chart (${esc(p.region)})</h2>
-    ${p.weekPlan.map(d=>`<div class="meal"><h3>Day ${d.day} · cycle day ${d.cycleDay} · ${esc(d.phase)}</h3><p class="muted">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p><ul>${d.meals.map(m=>"<li><b>"+esc(m.name)+"</b> ("+m.calories+" kcal, "+m.proteinG+"g protein, "+m.carbsG+"g carbs): "+esc(m.items[0])+(m.dish?"<br><span class=muted>👩‍🍳 "+esc(m.dish.how)+" · gives: "+esc(m.dish.nutrients)+"</span>":"")+"<br><span class=muted>"+esc(m.nutrients.join(" · "))+"</span></li>").join("")}</ul></div>`).join("")}
+    ${p.weekPlan.map(d=>`<div class="meal"><h3>Day ${d.day} · cycle day ${d.cycleDay} · ${esc(d.phase)}</h3><p class="muted">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p><ul>${d.meals.map(m=>"<li><b>"+esc(m.name)+"</b> ("+m.calories+" kcal, "+m.proteinG+"g protein, "+m.carbsG+"g carbs): "+esc(m.items[0])+(m.dish?"<br><span class=muted>👩‍🍳 "+esc(m.dish.how)+" · gives: "+esc(m.dish.nutrients)+"</span>":"")+"<br><b>⚖️ Quantity:</b> "+esc(m.quantity||"")+(m.healthLabel?"<br><span class=muted>"+esc(m.healthLabel)+" "+esc(m.healthierSwap||"")+"</span>":"")+"<br><span class=muted>"+esc(m.nutrients.join(" · "))+"</span></li>").join("")}</ul></div>`).join("")}
     ${p.pcosGuide?`<h2>${esc(p.pcosGuide.headline)}</h2><p><b>Plate:</b> ${p.pcosGuide.plate.map(esc).join(" · ")}</p><p><b>Favour:</b> ${p.pcosGuide.favour.map(esc).join(" · ")}</p><p><b>Limit, not ban:</b> ${p.pcosGuide.limit.map(esc).join(" · ")}</p><p><b>Swaps:</b> ${p.pcosGuide.swaps.map(esc).join(" · ")}</p><p class="muted">🏃 ${esc(p.pcosGuide.movement)}</p><p class="muted">${p.pcosGuide.myths.map(esc).join(" ")}</p><div class="warn">${esc(p.pcosGuide.note)}</div>`:""}
     <h2>Everything from your region</h2>
     ${["fruits","vegetables","greens","pulses","grains","nutsSeeds","fermented"].map(k=>p.regionFoods[k]?`<p><b style="text-transform:capitalize">${k.replace("nutsSeeds","nuts & seeds")}:</b> ${p.regionFoods[k].map(x=>'<span class="chip">'+esc(x)+"</span>").join("")}</p>`:"").join("")}

@@ -200,7 +200,13 @@ type Meal struct {
 	// is portioned for lose/maintain/gain, and the cycle-phase note.
 	LocalIngredients []string `json:"local_ingredients,omitempty"`
 	PortionGuide     string   `json:"portion_guide,omitempty"`
-	CycleNote        string   `json:"cycle_note,omitempty"`
+	// Quantity is the exact home measure for this dish at the user's goal
+	// (pieces/grams/cups/tsp oil). HealthLabel marks paratha/fried/sweet
+	// dishes occasional/treat-leaning, never a healthy staple. v0.4.1.
+	Quantity      string `json:"quantity,omitempty"`
+	HealthLabel   string `json:"health_label,omitempty"`
+	HealthierSwap string `json:"healthier_swap,omitempty"`
+	CycleNote     string `json:"cycle_note,omitempty"`
 }
 
 type Treat struct {
