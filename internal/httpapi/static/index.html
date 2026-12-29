@@ -45,6 +45,7 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <div><label>Cycle length (days)</label><input name="cycle_length" type="number" value="28" min="21" max="40" required></div></div>
 <label>Diet</label><select name="diet"><option value="vegetarian">Vegetarian</option>
 <option value="non_vegetarian">Non-vegetarian</option><option value="eggetarian">Eggetarian</option><option value="vegan">Vegan</option></select>
+<label>Your state (meals from your area)</label><select name="state" id="state"><option value="">Pan-India</option></select>
 <label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
 <button id="btn">Build my plan</button>
 <p class="muted" style="font-size:13px">No account. Plans are stored anonymously on this server only.</p>
@@ -60,16 +61,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 f.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';btn.disabled=true;btn.textContent='Planning…';
  const d=new FormData(f);const body={age_years:+d.get('age_years'),height_cm:+d.get('height_cm'),
  current_weight_kg:+d.get('current_weight_kg'),goal_weight_kg:+d.get('goal_weight_kg'),activity:d.get('activity'),
- cycle_day:+d.get('cycle_day'),cycle_length:+d.get('cycle_length'),diet:d.get('diet'),
+ cycle_day:+d.get('cycle_day'),cycle_length:+d.get('cycle_length'),diet:d.get('diet'),state:d.get('state'),
  cravings:d.get('cravings').split(',').map(s=>s.trim()).filter(Boolean)};
  try{const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong');render(j);}
  catch(ex){err.textContent=ex.message;err.style.display='block';}
  btn.disabled=false;btn.textContent='Build my plan';});
+fetch('/api/regions').then(r=>r.json()).then(j=>{const sel=document.getElementById('state');
+ j.states.forEach(st=>{const o=document.createElement('option');o.value=st;o.textContent=st;sel.appendChild(o);});}).catch(()=>{});
 function render(rec){const p=rec.plan,g=p.guide;
  const pace=p.weekly_change_kg===0?'maintenance':(p.weekly_change_kg<0?'losing ~'+Math.abs(p.weekly_change_kg)+' kg/week':'gaining ~'+p.weekly_change_kg+' kg/week');
  out.innerHTML=`
- <p class="muted" style="text-transform:capitalize;margin:0">${esc(p.phase)} phase · ${esc(g.headline)}</p>
+ <p class="muted" style="text-transform:capitalize;margin:0">${esc(p.phase)} phase · ${esc(g.headline)} · goal: ${esc(p.goal)} · ${esc(p.region)} food</p>
  <div class="big">${p.target_calories} kcal <span style="font-size:16px;color:var(--muted)">today · ${pace}${p.weeks_to_goal_estimate?' · ~'+p.weeks_to_goal_estimate+' weeks to goal':''}</span></div>
  <div class="bar"><div class="n" style="width:${100-p.treat_share_pct}%"></div><div class="t" style="width:${p.treat_share_pct}%"></div></div>
  <p>🥗 <b>${p.nourishing_calories} kcal</b> nourishing food &nbsp;·&nbsp; 🍫 <b>${p.treat_calories} kcal</b> guilt-free treats (${p.treat_share_pct}%) — planned in, not cheating.</p>
@@ -83,7 +86,13 @@ function render(rec){const p=rec.plan,g=p.guide;
  <p class="muted">Eat more: ${g.eat_more.map(esc).join(' · ')}</p>
  <h2>Today's meals</h2>
  ${p.meals.map(m=>`<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.protein_g}g protein</h3>
-   <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p class="muted">${esc(m.why)}</p></div>`).join('')}
+   <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p class="muted">${esc(m.why)}</p>
+   ${m.portion_guide?'<p class="muted">🍽️ '+esc(m.portion_guide)+'</p>':''}
+   ${m.cycle_note?'<p class="muted">🌸 '+esc(m.cycle_note)+'</p>':''}</div>`).join('')}
+ <h2>Indian reference values (ICMR-NIN)</h2>
+ <p class="muted">BMI ${p.current_bmi} — ${esc(p.bmi_category_india)}. Iron RDA ${p.india_context.iron_rda_mg}mg · calcium ${p.india_context.calcium_rda_mg}mg · salt ≤${p.india_context.salt_max_g}g · added sugar ≤${p.india_context.added_sugar_max_g}g · cooking oil ~${p.india_context.oil_guide_g}g today.</p>
+ <p class="muted">${esc(p.india_context.population_note)}</p>
+ <p class="muted">${esc(p.india_context.cereal_pulse_ratio)}</p>
  <h2>Pick your treat (fits ${p.treat_calories} kcal)</h2>
  ${p.treat_options.length?p.treat_options.map(t=>`<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join(''):'<p class="muted">Any small treat you love, within the allowance above.</p>'}
  <h2>Stay full, not hungry</h2><ul>${p.hunger_guards.map(h=>'<li>'+esc(h)+'</li>').join('')}</ul>`;

@@ -56,7 +56,13 @@ type Input struct {
 	CycleDay        int      `json:"cycle_day"`    // 1 = first day of period
 	CycleLengthDays int      `json:"cycle_length"` // typical 21-35
 	Diet            Diet     `json:"diet"`
-	Cravings        []string `json:"cravings,omitempty"`
+	// State is an Indian state/UT (e.g. "Karnataka", "Bihar"); meals are
+	// built from that region's locally available dishes. Optional.
+	State string `json:"state,omitempty"`
+	// WaistCm is optional; >80cm in women is an added-risk marker in
+	// ICMR-NIN guidance and only produces an informational warning.
+	WaistCm  float64  `json:"waist_cm,omitempty"`
+	Cravings []string `json:"cravings,omitempty"`
 	// WeeksToGoal is optional; when set the pace is derived from it but
 	// still capped to the safe rate below.
 	WeeksToGoal int `json:"weeks_to_goal,omitempty"`
@@ -76,6 +82,8 @@ func (in Input) Validate() error {
 		return errors.New("cycle_length must be between 21 and 40 days")
 	case in.CycleDay < 1 || in.CycleDay > in.CycleLengthDays:
 		return errors.New("cycle_day must be between 1 and cycle_length")
+	case in.WaistCm < 0 || in.WaistCm > 250:
+		return errors.New("waist_cm must be between 0 and 250")
 	case in.WeeksToGoal < 0 || in.WeeksToGoal > 260:
 		return errors.New("weeks_to_goal must be between 0 and 260")
 	}
@@ -86,6 +94,9 @@ func (in Input) Validate() error {
 	case Vegetarian, NonVegetarian, Vegan, Eggetarian:
 	default:
 		return fmt.Errorf("diet must be one of vegetarian, non_vegetarian, vegan, eggetarian")
+	}
+	if _, _, err := RegionForState(in.State); err != nil {
+		return err
 	}
 	// Guard against goals that would imply a dangerously low BMI.
 	bmi := in.GoalWeightKg / math.Pow(in.HeightCm/100, 2)
@@ -176,6 +187,11 @@ type Meal struct {
 	ProteinG int      `json:"protein_g"`
 	Items    []string `json:"items"`
 	Why      string   `json:"why"`
+	// Regional detail (v0.2): locally available staples, how the same dish
+	// is portioned for lose/maintain/gain, and the cycle-phase note.
+	LocalIngredients []string `json:"local_ingredients,omitempty"`
+	PortionGuide     string   `json:"portion_guide,omitempty"`
+	CycleNote        string   `json:"cycle_note,omitempty"`
 }
 
 type Treat struct {
@@ -200,8 +216,16 @@ type Plan struct {
 	Meals              []Meal   `json:"meals"`
 	TreatOptions       []Treat  `json:"treat_options"`
 	HungerGuards       []string `json:"hunger_guards"`
-	Warnings           []string `json:"warnings,omitempty"`
-	Disclaimer         string   `json:"disclaimer"`
+	// India / regional context (v0.2).
+	Goal         Goal         `json:"goal"`
+	State        string       `json:"state,omitempty"`
+	Region       string       `json:"region"`
+	RegionID     string       `json:"region_id"`
+	CurrentBMI   float64      `json:"current_bmi"`
+	BMICategory  string       `json:"bmi_category_india"`
+	IndiaContext IndiaContext `json:"india_context"`
+	Warnings     []string     `json:"warnings,omitempty"`
+	Disclaimer   string       `json:"disclaimer"`
 }
 
 const Disclaimer = "General nutrition education only — not medical advice. Cycle tracking here is an estimate and is not contraception or a diagnosis. If you are pregnant, breastfeeding, under 18, have PCOS/endometriosis, diabetes, an eating disorder history, or take medication affected by diet, talk to a doctor or registered dietitian before changing how you eat."
@@ -272,13 +296,32 @@ func Build(in Input) (Plan, error) {
 		carbs = 100
 	}
 	fibre := targetInt / 1000 * 14
-	if fibre < 25 {
-		fibre = 25
+	if fibre < 30 { // ICMR-NIN recommends roughly 30-40 g/day for Indians
+		fibre = 30
 	}
 
 	weeks := 0
 	if weekly != 0 {
 		weeks = int(math.Ceil(math.Abs(deltaKg / weekly)))
+	}
+	region, stateName, _ := RegionForState(in.State)
+	goal := goalFor(in.CurrentWeightKg, in.GoalWeightKg)
+	bmi := in.CurrentWeightKg / math.Pow(in.HeightCm/100, 2)
+	bmiCat := "healthy (Indian/Asian range 18.5-22.9)"
+	switch {
+	case bmi < 18.5:
+		bmiCat = "underweight (<18.5)"
+		warnings = append(warnings, "Your current BMI is below 18.5. Please talk to a doctor or dietitian about healthy weight gain and rule out medical causes before following a calorie plan.")
+	case bmi >= 27.5:
+		bmiCat = "obese by Indian/Asian cut-off (27.5+)"
+	case bmi >= 23:
+		bmiCat = "overweight by Indian/Asian cut-off (23-27.4)"
+	}
+	if in.WaistCm > 80 {
+		warnings = append(warnings, "Waist above 80 cm in women is linked to higher metabolic risk in ICMR-NIN guidance — worth discussing at your next health check, whatever the scale says.")
+	}
+	if goal == GoalGain && bmi >= 23 {
+		warnings = append(warnings, "You chose a higher goal weight while already above the Indian healthy BMI range. This plan follows your goal, but consider discussing muscle-focused gain with a clinician or dietitian.")
 	}
 
 	return Plan{
@@ -289,11 +332,18 @@ func Build(in Input) (Plan, error) {
 		Macros:         Macros{protein, carbs, fat, fibre},
 		WeeklyChangeKg: math.Round(weekly*100) / 100,
 		WeeksToGoal:    weeks,
-		Meals:          meals(in.Diet, phase, targetInt-treat, protein),
-		TreatOptions:   treats(treat, in.Cravings),
+		Meals:          localMeals(region, in, goal, phase, targetInt-treat, protein),
+		TreatOptions:   treats(treat, in.Cravings, region.Treats),
+		Goal:           goal,
+		State:          stateName,
+		Region:         region.Name,
+		RegionID:       region.ID,
+		CurrentBMI:     math.Round(bmi*10) / 10,
+		BMICategory:    bmiCat,
+		IndiaContext:   indiaContext(targetInt),
 		HungerGuards: []string{
 			guide.HungerTip,
-			"Protein at every meal + fibre 25g+/day: the two strongest levers against hunger.",
+			"Protein at every meal + fibre 30g+/day (ICMR-NIN range for Indians): the two strongest levers against hunger.",
 			"Fill half the plate with vegetables/salad — volume stretches the stomach with few calories.",
 			"Sleep 7-9h: one short night raises ghrelin (hunger hormone) and next-day cravings.",
 			"Eat the treat sitting down, slowly, after a protein-rich meal — planned, not snatched.",
@@ -302,42 +352,6 @@ func Build(in Input) (Plan, error) {
 		Warnings:   warnings,
 		Disclaimer: Disclaimer,
 	}, nil
-}
-
-func proteinFood(d Diet) (breakfast, lunch, dinner string) {
-	switch d {
-	case NonVegetarian:
-		return "2 eggs + egg whites", "grilled chicken / fish (120g)", "chicken curry or fish (120g) with dal"
-	case Vegan:
-		return "tofu scramble + soya milk", "soya chunks / tempeh (80g dry)", "lentil + tofu curry"
-	case Eggetarian:
-		return "2-3 eggs", "paneer / soya (100g)", "egg curry + dal"
-	default:
-		return "Greek yoghurt / hung curd + whey or soya", "paneer / soya chunks (100g)", "dal + paneer/tofu sabzi"
-	}
-}
-
-func meals(d Diet, phase Phase, nourishing, protein int) []Meal {
-	b, l, dn := proteinFood(d)
-	iron := ""
-	if phase == Menstrual {
-		iron = " + lemon/amla for iron absorption"
-	}
-	split := func(share float64) int { return int(math.Round(float64(nourishing)*share/10) * 10) }
-	return []Meal{
-		{"Breakfast", split(0.27), protein * 30 / 100,
-			[]string{b, "oats / poha / idli-sambar / whole-grain toast", "fruit (banana/berries/apple)", "tea/coffee without sugar or with little"},
-			"Protein-first breakfast steadies blood sugar and cravings all day."},
-		{"Lunch", split(0.35), protein * 35 / 100,
-			[]string{l, "1.5 cups cooked rice or 3 rotis (adjust to hunger)", "big salad / sabzi (half plate)", "dal or curd" + iron},
-			"The biggest meal: protein + fibre + volume so the afternoon is not a snack hunt."},
-		{"Planned snack", split(0.13), protein * 10 / 100,
-			[]string{"curd / chaas / soya milk, or roasted chana/makhana", "fruit or a small handful of nuts"},
-			"Especially in the luteal phase, a planned 4-5pm snack prevents the 7pm binge."},
-		{"Dinner", split(0.25), protein * 25 / 100,
-			[]string{dn, "vegetables / soup", "1 cup rice or 2 rotis"},
-			"Lighter than lunch, still protein-anchored so you do not wake up ravenous."},
-	}
 }
 
 var treatCatalogue = []Treat{
@@ -356,9 +370,14 @@ var treatCatalogue = []Treat{
 }
 
 // treats returns options that fit inside the allowance, craving matches first.
-func treats(allowance int, cravings []string) []Treat {
+func treats(allowance int, cravings []string, regional ...[]Treat) []Treat {
+	catalogue := treatCatalogue
+	if len(regional) > 0 && len(regional[0]) > 0 {
+		// Local treats first: the sweet from your own state, planned in.
+		catalogue = append(append([]Treat{}, regional[0]...), treatCatalogue...)
+	}
 	var matched, rest []Treat
-	for _, t := range treatCatalogue {
+	for _, t := range catalogue {
 		if t.Calories > allowance {
 			continue
 		}
