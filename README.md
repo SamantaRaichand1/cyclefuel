@@ -1,6 +1,6 @@
 # CycleFuel 🌸
 
-> **🌐 Live website:** CycleFuel web app — public link coming soon (publish the Muse Space via **Share link** to get the URL, then replace this line). Until then, run it locally below or use the hosted Space from Muse.
+> **🌐 Live website:** [Try CycleFuel](https://muse.ai/peer/accept?preview=space&pv=lFeDA4Q0pyTiuf9VjmujFA#pc1.CtkCCAIQraOA9-aprAQaEME1JjlTZEM6nfbahqa6EfEiEMzQccdN70EyvdRxtQAI7GYqIA-1QGTZNuUD3LgmSF2leuIkrZfU37yF6czKsvNXbY1gMPaYwIqsNDiQnfKqrjRCIIx2LVaD0mifpqjQoaccgyHw1N8daj_9fzBlYzYgYbuZShDmrsuKv8nxrGxXj3nAM3d3UiAN7_WDA7gQpvPQ8fmGWvB_VQkDpARZXuMiPbtlm_DmYVpRChBTYW1hbnRhIFJhaWNoYW5kEgRNdXNlIjcKIFYRMXyFWYdTtVI3spnQ93vecCsKOL9nfIU7cbyjeoFNEgppbWFnZS9qcGVnGL0iIIABKIABYgpzcGFjZV9vbmx5ckMKPwoQYY4GOefqTPe5rsvHFDLFQxIJQ3ljbGVGdWVsGiAL01r76lN7HagAuRmgH_GHktOROOEG5xEs1SwRyHSGfRACEkBeIMrejPQeriYYW8PAtUI-gKB69Zm5aSq8nf2i_I3SWAh4AbY3kJlSwacteSCvEbRP6l6_HGxm1eFIsy5AzW8B)
 
 **An AI diet coach for women that plans food around your menstrual cycle** — how much nourishing food *and* how much junk food you can enjoy guilt-free, without going hungry, on the way from your current weight to your goal weight.
 
