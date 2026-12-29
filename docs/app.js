@@ -308,7 +308,7 @@ function buildPlan(inp){
   }
   const scale = targetInt / 2000, round5 = v => Math.round(v * scale / 5) * 5;
   return {
-    phase, guide, bmr: Math.round(bmr), tdee: Math.round(tdee),
+    phase, guide, cycleDay: inp.cycleDay, cycleLength: inp.cycleLength, bmr: Math.round(bmr), tdee: Math.round(tdee),
     targetCalories: targetInt, nourishingCalories: nourishing,
     treatCalories: treat, treatSharePct: Math.round(guide.treatShare * 100),
     macros: {proteinG: protein, carbsG: carbs, fatG: fat, fibreG: fibre},
@@ -364,44 +364,77 @@ if (typeof document !== "undefined"){
     } catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
     btn.disabled = false; btn.textContent = "Build my plan";
   });
+  const MEAL_ICON = {Breakfast:"🌅", Lunch:"🍛", Snack:"🍎", Dinner:"🌙"};
+  const mealCard = (m, goal) => `<div class="meal"><h3><span>${MEAL_ICON[m.name]||"🍽️"} ${esc(m.name)}</span><span class="kcal">${m.calories} kcal · ${m.proteinG}g protein</span></h3>
+      <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
+      ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}
+      <div class="qty"><b>⚖️ Quantity (${esc(goal)}):</b> ${esc(m.quantity||"")}</div>
+      ${m.healthLabel?`<div class="warn">${esc(m.healthLabel)}${m.healthierSwap?"<br>"+esc(m.healthierSwap):""}</div>`:""}
+      <details class="more"><summary>Why this meal? nutrients · portions · cycle</summary>
+      <p class="muted">${esc(m.why)}</p>
+      <p class="muted">🧬 ${esc((m.nutrients||[]).join(" · "))} · ${m.carbsG}g carbs</p>
+      <p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></details></div>`;
   function render(p){
     const g = p.guide;
     const pace = p.weeklyChangeKg === 0 ? "maintenance" :
       (p.weeklyChangeKg < 0 ? "losing ~" + Math.abs(p.weeklyChangeKg) + " kg/week" : "gaining ~" + p.weeklyChangeKg + " kg/week");
+    const cyclePct = Math.min(100, Math.round(p.cycleDay / p.cycleLength * 100));
+    const phases = ["menstrual","follicular","ovulation","luteal"];
+    /* ---- TODAY: headline numbers, progress, today's meals, treats ---- */
     out.innerHTML = `
-    <p class="muted" style="text-transform:capitalize;margin:0">${esc(p.phase)} phase · ${esc(g.headline)} · goal: ${esc(p.goal)} · ${esc(p.region)} food</p>
+    <p class="muted" style="text-transform:capitalize;margin:0">🌸 ${esc(p.phase)} phase · ${esc(g.headline)} · goal: ${esc(p.goal)} · ${esc(p.region)} food</p>
+    <div class="cycle-progress" role="img" aria-label="Cycle day ${p.cycleDay} of ${p.cycleLength}, ${esc(p.phase)} phase">
+      <div class="track"><div class="fill" style="width:${cyclePct}%"></div></div>
+      <div class="phase-row"><span>Day <b>${p.cycleDay}</b> of ${p.cycleLength}</span>${phases.map(ph=>ph===p.phase?`<b>${ph}</b>`:`<span>${ph}</span>`).join("")}</div></div>
     <div class="big">${p.targetCalories} kcal <span style="font-size:16px;color:var(--muted)">today · ${pace}${p.weeksToGoal ? " · ~" + p.weeksToGoal + " weeks to goal" : ""}</span></div>
     <div class="bar"><div class="n" style="width:${100 - p.treatSharePct}%"></div><div class="t" style="width:${p.treatSharePct}%"></div></div>
-    <p>🥗 <b>${p.nourishingCalories} kcal</b> nourishing food &nbsp;·&nbsp; 🍫 <b>${p.treatCalories} kcal</b> guilt-free treats (${p.treatSharePct}%) — planned in, not cheating.</p>
+    <div class="legend"><span>🥗 <b>${p.nourishingCalories} kcal</b> nourishing</span><span>🍫 <b>${p.treatCalories} kcal</b> guilt-free treats (${p.treatSharePct}%) — planned in, not cheating</span></div>
     <div class="grid">
       <div class="stat"><b>${p.macros.proteinG}g</b>protein</div><div class="stat"><b>${p.macros.carbsG}g</b>carbs</div>
       <div class="stat"><b>${p.macros.fatG}g</b>fat</div><div class="stat"><b>${p.macros.fibreG}g</b>fibre</div>
       <div class="stat"><b>${p.tdee}</b>TDEE kcal</div><div class="stat"><b>${p.bmr}</b>BMR kcal</div></div>
     <div class="note">💬 ${esc(p.coachNote)}</div>
     ${p.warnings.map(w => '<div class="warn">⚠️ ' + esc(w) + "</div>").join("")}
-    <h2>Focus this phase</h2><p>${g.focus.map(n => '<span class="chip">' + esc(n) + "</span>").join("")}</p>
+    <h2 style="margin-top:22px">Today's meals 🍽️</h2>
+    ${p.meals.map(m => mealCard(m, p.goal)).join("")}
+    <h2 style="margin-top:22px">Pick your treat 🍫 <span class="muted" style="font-size:15px">fits ${p.treatCalories} kcal</span></h2>
+    ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
+    <div class="goto-row"><button class="secondary" data-goto="week">See my 7-day chart 📅</button>
+    <button class="secondary" data-goto="explore">Explore foods &amp; nutrients 🍛</button></div>`;
+    /* ---- 7-DAY: day cards, compact, details on tap ---- */
+    const weekEl = document.getElementById("week-out");
+    if (weekEl) weekEl.innerHTML = `
+    <h2>Your 7-day chart 📅 <span class="muted" style="font-size:15px">${esc(p.region)} · no dish repeats</span></h2>
+    <p class="muted">Same calories every day (${p.targetCalories} kcal = ${p.nourishingCalories} nourishing + ${p.treatCalories} treats). Tap a meal for exact quantity &amp; nutrients.</p>
+    <div class="week-grid">
+    ${p.weekPlan.map(d=>`<div class="day${d.day===1?" today-day":""}"><h3>${d.day===1?"🌸 Today":"Day "+d.day} <span class="muted" style="font-size:14px">· cycle day ${d.cycleDay} · ${esc(d.phase)}</span></h3>
+      <p class="muted" style="margin:4px 0">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p>
+      ${d.meals.map(m=>`<details class="more"><summary>${MEAL_ICON[m.name]||"🍽️"} ${esc(m.name)} — ${esc(m.items[0])} <span class="muted">(${m.calories} kcal)</span></summary>
+        ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)} · gives: ${esc(m.dish.nutrients)}</p>`:""}
+        <div class="qty"><b>⚖️ Quantity:</b> ${esc(m.quantity||"")}</div>
+        ${m.healthLabel?`<p class="muted">${esc(m.healthLabel)} ${esc(m.healthierSwap||"")}</p>`:""}
+        <p class="muted">${m.proteinG}g protein · ${m.carbsG}g carbs · ${esc(m.nutrients.join(" · "))}</p></details>`).join("")}
+      </div>`).join("")}
+    </div>`;
+    /* ---- EXPLORE: phase focus, region, nutrients, reference, PCOD ---- */
+    const exploreEl = document.getElementById("explore-out");
+    if (exploreEl) exploreEl.innerHTML = `
+    <h2>Focus this phase 🌸 <span class="muted" style="font-size:15px;text-transform:capitalize">${esc(p.phase)}</span></h2>
+    <p>${g.focus.map(n => '<span class="chip">' + esc(n) + "</span>").join("")}</p>
     <p class="muted">Eat more: ${g.eatMore.map(esc).join(" · ")}</p>
     <p class="muted">Local staples: ${esc(p.staples.join(", "))}. Local iron foods: ${esc(p.ironFoods.join(", "))}.</p>
-    <h2>Today's meals</h2>
-    ${p.meals.map(m => `<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.proteinG}g protein</h3>
-      <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
-      ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}<p><b>⚖️ Quantity (${esc(p.goal)}):</b> ${esc(m.quantity||"")}</p>${m.healthLabel?`<div class="warn">${esc(m.healthLabel)}${m.healthierSwap?"<br>"+esc(m.healthierSwap):""}</div>`:""}<p class="muted">${esc(m.why)}</p>
-      <p class="muted">🧬 ${esc((m.nutrients||[]).join(" · "))} · ${m.carbsG}g carbs</p><p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></div>`).join("")}
-    <h2>Indian reference values (ICMR-NIN)</h2>
+    <details class="more"><summary>🥬 Everything from your region (${esc(p.region)})</summary>
+    ${["fruits","vegetables","greens","pulses","grains","nutsSeeds","fermented"].map(k=>p.regionFoods[k]?`<p><b style="text-transform:capitalize">${k.replace("nutsSeeds","nuts & seeds")}:</b> ${p.regionFoods[k].map(x=>'<span class="chip">'+esc(x)+"</span>").join("")}</p>`:"").join("")}</details>
+    <details class="more"><summary>🧬 Nutrients from food (women) — vitamins, omega-3, retinol, niacin…</summary>
+    ${p.nutrients.map(n=>`<div class="treat"><span><b>${esc(n[0])}</b> · RDA ${esc(n[1])}<br><span class="muted">${esc(n[2])} — ${esc(n[3])}</span></span></div>`).join("")}</details>
+    <details class="more"><summary>🇮🇳 Indian reference values (ICMR-NIN)</summary>
     <p class="muted">BMI ${p.currentBmi} — ${esc(p.bmiCategory)}. Iron RDA ${p.india.ironMg}mg · calcium ${p.india.calciumMg}mg · salt ≤${p.india.saltMaxG}g · added sugar ≤${p.india.sugarMaxG}g · cooking oil ~${p.india.oilG}g today.</p>
     <p class="muted">My Plate for your day (raw weights): cereals/millets ${p.india.myPlate.cereals}g · pulses ${p.india.myPlate.pulses}g · milk/curd ${p.india.myPlate.milkMl}ml · vegetables/greens ${p.india.myPlate.vegetables}g · fruit ${p.india.myPlate.fruits}g · nuts/seeds ${p.india.myPlate.nutsSeeds}g.</p>
-    <p class="muted">${esc(p.india.populationNote)}</p><p class="muted">${esc(p.india.cerealPulse)}</p>
-    <h2>Pick your treat (fits ${p.treatCalories} kcal)</h2>
-    ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
-    <h2>Your 7-day chart (${esc(p.region)})</h2>
-    ${p.weekPlan.map(d=>`<div class="meal"><h3>Day ${d.day} · cycle day ${d.cycleDay} · ${esc(d.phase)}</h3><p class="muted">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p><ul>${d.meals.map(m=>"<li><b>"+esc(m.name)+"</b> ("+m.calories+" kcal, "+m.proteinG+"g protein, "+m.carbsG+"g carbs): "+esc(m.items[0])+(m.dish?"<br><span class=muted>👩‍🍳 "+esc(m.dish.how)+" · gives: "+esc(m.dish.nutrients)+"</span>":"")+"<br><b>⚖️ Quantity:</b> "+esc(m.quantity||"")+(m.healthLabel?"<br><span class=muted>"+esc(m.healthLabel)+" "+esc(m.healthierSwap||"")+"</span>":"")+"<br><span class=muted>"+esc(m.nutrients.join(" · "))+"</span></li>").join("")}</ul></div>`).join("")}
-    ${p.pcosGuide?`<h2>${esc(p.pcosGuide.headline)}</h2><p><b>Plate:</b> ${p.pcosGuide.plate.map(esc).join(" · ")}</p><p><b>Favour:</b> ${p.pcosGuide.favour.map(esc).join(" · ")}</p><p><b>Limit, not ban:</b> ${p.pcosGuide.limit.map(esc).join(" · ")}</p><p><b>Swaps:</b> ${p.pcosGuide.swaps.map(esc).join(" · ")}</p><p class="muted">🏃 ${esc(p.pcosGuide.movement)}</p><p class="muted">${p.pcosGuide.myths.map(esc).join(" ")}</p><div class="warn">${esc(p.pcosGuide.note)}</div>`:""}
-    <h2>Everything from your region</h2>
-    ${["fruits","vegetables","greens","pulses","grains","nutsSeeds","fermented"].map(k=>p.regionFoods[k]?`<p><b style="text-transform:capitalize">${k.replace("nutsSeeds","nuts & seeds")}:</b> ${p.regionFoods[k].map(x=>'<span class="chip">'+esc(x)+"</span>").join("")}</p>`:"").join("")}
-    <h2>Nutrients from food (women)</h2>
-    ${p.nutrients.map(n=>`<div class="treat"><span><b>${esc(n[0])}</b> · RDA ${esc(n[1])}<br><span class="muted">${esc(n[2])} — ${esc(n[3])}</span></span></div>`).join("")}
-    <h2>Stay full, not hungry</h2><ul>${p.hungerGuards.map(h => "<li>" + esc(h) + "</li>").join("")}</ul>`;
+    <p class="muted">${esc(p.india.populationNote)}</p><p class="muted">${esc(p.india.cerealPulse)}</p></details>
+    ${p.pcosGuide?`<details class="more" open><summary>🌸 ${esc(p.pcosGuide.headline)}</summary><p><b>Plate:</b> ${p.pcosGuide.plate.map(esc).join(" · ")}</p><p><b>Favour:</b> ${p.pcosGuide.favour.map(esc).join(" · ")}</p><p><b>Limit, not ban:</b> ${p.pcosGuide.limit.map(esc).join(" · ")}</p><p><b>Swaps:</b> ${p.pcosGuide.swaps.map(esc).join(" · ")}</p><p class="muted">🏃 ${esc(p.pcosGuide.movement)}</p><p class="muted">${p.pcosGuide.myths.map(esc).join(" ")}</p><div class="warn">${esc(p.pcosGuide.note)}</div></details>`:""}
+    <details class="more"><summary>😋 Stay full, not hungry</summary><ul>${p.hungerGuards.map(h => "<li>" + esc(h) + "</li>").join("")}</ul></details>`;
     document.getElementById("disc").textContent = p.disclaimer; document.dispatchEvent(new CustomEvent("cf-plan",{detail:p}));
     out.scrollIntoView({behavior: "smooth", block: "start"});
   }
+
 }
