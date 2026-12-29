@@ -19,6 +19,8 @@ Most diet apps pretend every day is the same. It isn't: in the luteal phase (the
 
 ## What it does
 
+The site is organised into four friendly tabs — **🌸 Today** (your details, today's calories/meals/treats), **📅 7-day plan** (varied week chart, grocery list, budget), **🍛 Explore** (cycle-phase focus, regional foods, nutrients, plate-photo calories, dish library) and **💧 Track** (water/sleep/mood, period reminders) — with a thumb-friendly bottom tab bar on phones, so nothing is buried in one long scroll.
+
 Enter age, height, current weight, goal weight, activity, cycle day/length, diet (vegetarian / non-vegetarian / eggetarian / vegan), **your Indian state**, and cravings. You get:
 
 - **Cycle phase** (menstrual / follicular / ovulation / luteal) with what is happening hormonally, focus nutrients (e.g. iron + vitamin C during periods, magnesium/complex carbs in luteal), and foods to eat more of.

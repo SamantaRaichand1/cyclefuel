@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0 — 2026-12-29
+- Fun, decluttered frontend: four tabs — 🌸 Today / 📅 7-day plan / 🍛 Explore / 💧 Track (hash-routed, bottom tab bar on mobile, sticky pill tabs on desktop) instead of one long scroll. Today's plan, the 7-day chart and the reference material no longer pile onto a single page.
+- Today shows headline numbers first: cycle progress bar (day x of y + phase), nourishing/treat split bar, macro cards, meal cards with exact quantity up front and why/nutrients/portions/cycle note collapsed under "Why this meal?". 7-day chart is day cards (today highlighted) with per-meal quantity/nutrients on tap; Explore collapses region foods, nutrient catalogue, ICMR-NIN reference, PCOD guidance and anti-hunger guards into expandable sections. Empty states guide you to build a plan; print/PDF still shows everything.
+- Nothing removed: all 44 pre-existing feature ids, form fields, languages (tab labels translated in all 23), PWA/offline (service-worker cache v7, ui.js precached) preserved — guarded by new docs/ui.test.js plus a DOM render check (Karnataka luteal parity 1510 = 1280 + 230 unchanged).
+
 ## v0.4.1 — 2026-12-29
 - Exact quantities on every meal and every 7-day chart dish, scaled lose/maintain/gain: pieces, grams (raw flour/rice stated), cups/katori cooked, tsp oil/ghee total, dal/sabzi/salad grams. Dish explorer shows maintain quantity too.
 - Paratha (and thepla/thalipeeth, deep-fried snacks, sweets) honestly labelled occasional / treat-leaning — not a healthy daily staple — max 1-2 times/week inside the treat budget, with healthier swaps (dry-roti with same filling, moong chilla, sattu/methi roti). Example lose: 1 small aloo paratha (60g flour, max 1 tsp oil) + curd 100g + vegetables/salad 200g.
