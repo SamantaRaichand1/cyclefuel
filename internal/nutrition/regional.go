@@ -334,31 +334,71 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein,
 		off = dayOffset[0]
 	}
 	pick := func(opts []string) string { return opts[(in.CycleDay-1+off)%len(opts)] }
+	// Authentic dish library (dishes.go): >=7 dishes per slot after diet
+	// filtering, rotated by day offset so a 7-day chart never repeats.
+	pickDish := func(slot string) *Dish {
+		lib := DishesByRegion[r.ID][slot]
+		var pool []Dish
+		for _, d := range lib {
+			ok := false
+			switch in.Diet {
+			case NonVegetarian:
+				ok = true
+			case Eggetarian:
+				ok = !strings.Contains(d.Tags, "n")
+			case Vegan:
+				ok = strings.Contains(d.Tags, "v") && !strings.ContainsAny(d.Tags, "Den")
+			default: // vegetarian
+				ok = !strings.ContainsAny(d.Tags, "en")
+			}
+			if ok {
+				pool = append(pool, d)
+			}
+		}
+		if len(pool) == 0 {
+			return nil
+		}
+		d := pool[(in.CycleDay-1+off)%len(pool)]
+		return &d
+	}
 	prot := r.Protein[in.Diet]
 	split := func(share float64) int {
 		v := int(float64(nourishing)*share/10+0.5) * 10
 		return v
 	}
 	note := cycleNote(phase, r)
-	mk := func(name string, share float64, protShare int, dish string, extra string, why string) Meal {
-		items := []string{dish, "Protein: " + prot}
+	mk := func(name string, share float64, protShare int, slot string, legacy []string, extra string, why string) Meal {
+		dish := pickDish(slot)
+		var items []string
+		if dish != nil {
+			items = []string{dish.Name + " (" + dish.Native + ") — " + dish.Ingredients, "Protein: " + prot}
+			if in.Diet == Vegan && strings.Contains(dish.Tags, "d") {
+				items = append(items, "Vegan swap: curd/milk/ghee -> soya curd / oil")
+			}
+		} else {
+			items = []string{pick(legacy), "Protein: " + prot}
+		}
 		if extra != "" {
 			items = append(items, extra)
 		}
+		nutrients := mealNutrients(name, phase, r, in.Diet)
+		if dish != nil {
+			nutrients = append(strings.Split(dish.Nutrients, ", "), nutrients...)
+		}
 		return Meal{Name: name, Calories: split(share), ProteinG: protein * protShare / 100,
 			CarbsG: carbs * protShare / 100,
-			Items:  items, Why: why, LocalIngredients: r.Staples,
+			Items:  items, Dish: dish, Why: why, LocalIngredients: r.Staples,
 			PortionGuide: portionGuide(goal, name), CycleNote: note,
-			Nutrients: mealNutrients(name, phase, r, in.Diet)}
+			Nutrients: nutrients}
 	}
 	return []Meal{
-		mk("Breakfast", 0.27, 30, pick(r.Breakfast), "Tea/coffee with little or no sugar",
+		mk("Breakfast", 0.27, 30, "breakfast", r.Breakfast, "Tea/coffee with little or no sugar",
 			"Local breakfast + protein first: steadies blood sugar and cravings all day."),
-		mk("Lunch", 0.35, 35, pick(r.Lunch), "Salad/vegetables to fill half the plate",
+		mk("Lunch", 0.35, 35, "lunch", r.Lunch, "Salad/vegetables to fill half the plate",
 			"The biggest meal, from your own region's kitchen — protein + fibre + volume."),
-		mk("Planned snack", 0.13, 10, pick(r.Snack), "",
+		mk("Planned snack", 0.13, 10, "snack", r.Snack, "",
 			"A planned 4-5pm snack prevents the 7pm binge, especially in the luteal phase."),
-		mk("Dinner", 0.25, 25, pick(r.Dinner), "",
+		mk("Dinner", 0.25, 25, "dinner", r.Dinner, "",
 			"Lighter than lunch, still protein-anchored so you do not wake up ravenous."),
 	}
 }

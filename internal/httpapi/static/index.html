@@ -89,7 +89,7 @@ function render(rec){const p=rec.plan,g=p.guide;
  <h2>Nutrients from food</h2>${(p.nutrient_guide||[]).map(n=>`<p><b>${esc(n.name)}</b> · ${esc(n.rda_women)} — ${esc(n.indian_food_sources.join(', '))}</p>`).join('')}
  <h2>Today's meals</h2>
  ${p.meals.map(m=>`<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.protein_g}g protein</h3>
-   <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul><p class="muted">${esc(m.why)}</p>
+   <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul>${m.dish?'<p class="muted">👩‍🍳 '+esc(m.dish.name)+' · '+esc(m.dish.native)+' — '+esc(m.dish.how)+'. Gives you: '+esc(m.dish.nutrients)+'.</p>':''}<p class="muted">${esc(m.why)}</p>
    ${m.portion_guide?'<p class="muted">🍽️ '+esc(m.portion_guide)+'</p>':''}
    ${m.cycle_note?'<p class="muted">🌸 '+esc(m.cycle_note)+'</p>':''}</div>`).join('')}
  <h2>Indian reference values (ICMR-NIN)</h2>
