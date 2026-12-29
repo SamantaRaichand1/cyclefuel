@@ -280,7 +280,7 @@ if (typeof document !== "undefined"){
     <h2>Nutrients from food (women)</h2>
     ${p.nutrients.map(n=>`<div class="treat"><span><b>${esc(n[0])}</b> · RDA ${esc(n[1])}<br><span class="muted">${esc(n[2])} — ${esc(n[3])}</span></span></div>`).join("")}
     <h2>Stay full, not hungry</h2><ul>${p.hungerGuards.map(h => "<li>" + esc(h) + "</li>").join("")}</ul>`;
-    document.getElementById("disc").textContent = p.disclaimer;
+    document.getElementById("disc").textContent = p.disclaimer; document.dispatchEvent(new CustomEvent("cf-plan",{detail:p}));
     out.scrollIntoView({behavior: "smooth", block: "start"});
   }
 }

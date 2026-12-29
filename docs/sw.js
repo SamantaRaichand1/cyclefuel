@@ -1,11 +1,12 @@
 // CycleFuel service worker — offline-first for the static app shell.
 // Bump CACHE when any precached file changes.
-const CACHE = 'cyclefuel-v2';
+const CACHE = 'cyclefuel-v3';
 const ASSETS = [
   './',
   'index.html',
   'app.js',
   'extra.js',
+  'features.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
