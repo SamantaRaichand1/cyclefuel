@@ -14,9 +14,11 @@ bar.innerHTML=`<p class="muted"><b>${total} authentic regional dishes</b> — re
 host.parentNode.insertBefore(bar, host);
 const SLOT={breakfast:"🌅 Breakfast",lunch:"🍛 Lunch",snack:"🍎 Snack",dinner:"🌙 Dinner"};
 const TAG=d=>d.tags.includes("n")?"non-veg":d.tags.includes("e")?"egg":d.tags.includes("D")?"vegetarian (dairy)":d.tags.includes("d")?"vegetarian · vegan swap":"vegan-friendly";
-const dishHTML=d=>`<div class="meal" style="padding:8px 0"><b>${esc(d.name)} · ${esc(d.native)}</b> <span class="chip">${TAG(d)}</span>
+const dishHTML=(d,slot)=>{const q=(typeof cfPortion!=="undefined")?cfPortion(d.name,"maintain",slot||"lunch"):null;
+return `<div class="meal" style="padding:8px 0"><b>${esc(d.name)} · ${esc(d.native)}</b> <span class="chip">${TAG(d)}</span>
 <br><span class="muted">🧺 ${esc(d.ingredients)}</span><br><span class="muted">👩‍🍳 ${esc(d.how)}</span>
-<br><span class="muted">🌸 Gives women: ${esc(d.nutrients)}</span></div>`;
+${q?`<br><b>⚖️ Quantity (maintain):</b> ${esc(q.quantity)}`:""}${q&&q.label?`<br><span class="muted">${esc(q.label)} ${esc(q.swap)}</span>`:""}
+<br><span class="muted">🌸 Gives women: ${esc(d.nutrients)}</span></div>`;};
 /* Append a collapsible full menu to each region card rendered by app.js. */
 const cards=host.querySelectorAll(":scope > .meal");
 DATA.regions.forEach((r,i)=>{
@@ -24,7 +26,7 @@ DATA.regions.forEach((r,i)=>{
   const n=Object.values(lib).reduce((m,s)=>m+s.length,0);
   const det=document.createElement("details");
   det.innerHTML=`<summary><b>🍽️ All ${n} dishes from this region</b> — names, ingredients, how made</summary>`+
-    Object.keys(SLOT).map(slot=>`<h4 style="margin:14px 0 4px">${SLOT[slot]}</h4>`+lib[slot].map(dishHTML).join("")).join("");
+    Object.keys(SLOT).map(slot=>`<h4 style="margin:14px 0 4px">${SLOT[slot]}</h4>`+lib[slot].map(d=>dishHTML(d,slot)).join("")).join("");
   cards[i].appendChild(det);
 });
 document.getElementById("dish-search").addEventListener("input",e=>{
@@ -37,6 +39,6 @@ document.getElementById("dish-search").addEventListener("input",e=>{
         hits.push({r,slot,d});
   }
   box.innerHTML=`<p class="muted">${hits.length} dish(es) match “${esc(q)}”${hits.length>40?" — showing first 40":""}:</p>`+
-    hits.slice(0,40).map(h=>`<p class="muted" style="margin:10px 0 0">${esc(h.r.name)} · ${SLOT[h.slot]}</p>`+dishHTML(h.d)).join("");
+    hits.slice(0,40).map(h=>`<p class="muted" style="margin:10px 0 0">${esc(h.r.name)} · ${SLOT[h.slot]}</p>`+dishHTML(h.d,h.slot)).join("");
 });
 })();

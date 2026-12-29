@@ -369,14 +369,23 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein,
 	note := cycleNote(phase, r)
 	mk := func(name string, share float64, protShare int, slot string, legacy []string, extra string, why string) Meal {
 		dish := pickDish(slot)
+		dishName := pick(legacy)
+		if dish != nil {
+			dishName = dish.Name
+		}
+		quantity, healthLabel, healthierSwap := dishPortion(dishName, goal, slot)
 		var items []string
 		if dish != nil {
-			items = []string{dish.Name + " (" + dish.Native + ") — " + dish.Ingredients, "Protein: " + prot}
+			items = []string{dish.Name + " (" + dish.Native + ") — " + dish.Ingredients,
+				"⚖️ Quantity (" + string(goal) + "): " + quantity, "Protein: " + prot}
 			if in.Diet == Vegan && strings.Contains(dish.Tags, "d") {
 				items = append(items, "Vegan swap: curd/milk/ghee -> soya curd / oil")
 			}
 		} else {
-			items = []string{pick(legacy), "Protein: " + prot}
+			items = []string{dishName, "⚖️ Quantity (" + string(goal) + "): " + quantity, "Protein: " + prot}
+		}
+		if healthLabel != "" {
+			items = append(items, healthLabel, healthierSwap)
 		}
 		if extra != "" {
 			items = append(items, extra)
@@ -388,7 +397,8 @@ func localMeals(r Region, in Input, goal Goal, phase Phase, nourishing, protein,
 		return Meal{Name: name, Calories: split(share), ProteinG: protein * protShare / 100,
 			CarbsG: carbs * protShare / 100,
 			Items:  items, Dish: dish, Why: why, LocalIngredients: r.Staples,
-			PortionGuide: portionGuide(goal, name), CycleNote: note,
+			PortionGuide: portionGuide(goal, name), Quantity: quantity,
+			HealthLabel: healthLabel, HealthierSwap: healthierSwap, CycleNote: note,
 			Nutrients: nutrients}
 	}
 	return []Meal{

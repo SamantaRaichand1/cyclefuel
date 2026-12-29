@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.1 — 2026-12-29
+- Exact quantities on every meal and every 7-day chart dish, scaled lose/maintain/gain: pieces, grams (raw flour/rice stated), cups/katori cooked, tsp oil/ghee total, dal/sabzi/salad grams. Dish explorer shows maintain quantity too.
+- Paratha (and thepla/thalipeeth, deep-fried snacks, sweets) honestly labelled occasional / treat-leaning — not a healthy daily staple — max 1-2 times/week inside the treat budget, with healthier swaps (dry-roti with same filling, moong chilla, sattu/methi roti). Example lose: 1 small aloo paratha (60g flour, max 1 tsp oil) + curd 100g + vegetables/salad 200g.
+- Go API meals gain quantity/health_label/healthier_swap; JS cfPortion mirrored in Go dishPortion; tests cover all 541 dishes x 3 goals.
+
 ## v0.4.0 — 2026-12-29
 - Authentic regional dish library: 541 dishes across 15 regions (28 states + 8 UTs), each with its real regional name in native script + transliteration, ingredients, how it is made, and women-focused nutrients (iron, calcium, folate, omega-3, B12, vitamin A/retinol, niacin). Researched from regional food writing; sources in docs/regional-food-sources.md. Single source scripts/gen_dishes.py generates docs/dishes.js + Go mirror.
 - No-repeat 7-day chart: >=7 diet-appropriate dishes per meal slot per region, so breakfast/lunch/snack/dinner never repeat within a week for vegetarian, vegan (dairy-swap noted), eggetarian or non-vegetarian. Searchable dish explorer on the site.
