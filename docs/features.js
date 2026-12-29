@@ -1,15 +1,22 @@
 "use strict";
-/* CycleFuel v0.4 features: Hindi toggle, reminders, grocery list,
+/* CycleFuel features: all-India language picker, reminders, grocery list,
    water/sleep/mood tracker, share/print, budget meals. All on-device. */
 (function(){
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang=localStorage.getItem("cf-lang")||"en";
-const HI={"Your details":"आपकी जानकारी","Age":"उम्र","Height (cm)":"ऊँचाई (सेमी)","Current weight (kg)":"वर्तमान वजन (किग्रा)","Goal weight (kg)":"लक्ष्य वजन (किग्रा)","Activity":"गतिविधि","Cycle day (1 = period starts)":"चक्र दिन (1 = पीरियड शुरू)","Cycle length (days)":"चक्र अवधि (दिन)","Diet":"आहार","Your state (meals from your area)":"आपका राज्य (आपके क्षेत्र का खाना)","Waist (cm, optional)":"कमर (सेमी, वैकल्पिक)","Cravings (comma separated, optional)":"क्रेविंग (वैकल्पिक)","Build my plan":"मेरा प्लान बनाएं","Food regions of India":"भारत के भोजन क्षेत्र","Daily tracker":"रोज़ का ट्रैकर","Water (glasses)":"पानी (गिलास)","Sleep (hours)":"नींद (घंटे)","Mood":"मूड","Save today":"आज सेव करें","Reminders":"रिमाइंडर","Last period start date":"पिछले पीरियड की शुरुआत","Budget per day (₹, optional)":"रोज़ का बजट (₹, वैकल्पिक)","Enable reminders":"रिमाइंडर चालू करें","Add to calendar (.ics)":"कैलेंडर में जोड़ें (.ics)","Share plan":"प्लान शेयर करें","WhatsApp":"WhatsApp","Print / PDF":"प्रिंट / PDF","Grocery list (7 days)":"किराना सूची (7 दिन)","Budget meals":"बजट भोजन"};
+const I18N=window.CF_I18N;
 function applyLang(){
-  document.documentElement.lang=lang==="hi"?"hi":"en";
-  document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=lang==="hi"?(HI[el.dataset.en]||el.dataset.en):el.dataset.en;});
-  const b=$("lang-btn"); if(b)b.textContent=lang==="hi"?"English":"हिंदी";
+  const meta=I18N.LANGS.find(l=>l.code===lang)||I18N.LANGS[0]; lang=meta.code;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=meta.rtl?"rtl":"ltr";
+  document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=I18N.t(lang,el.dataset.en);});
+  const sel=$("lang-select"); if(sel)sel.value=lang;
   localStorage.setItem("cf-lang",lang);
+}
+function buildLangPicker(){
+  const sel=$("lang-select"); if(!sel)return;
+  sel.innerHTML=I18N.LANGS.map(l=>`<option value="${l.code}">${esc(l.native)} · ${esc(l.name)} — ${esc(l.states)}</option>`).join("");
+  sel.onchange=()=>{lang=sel.value;localStorage.setItem("cf-lang-manual","1");applyLang();};
 }
 /* ---- tracker ---- */
 const today=()=>new Date().toISOString().slice(0,10);
@@ -82,8 +89,13 @@ function onPlan(p){
 document.addEventListener("DOMContentLoaded",()=>{
   // language toggle
   document.querySelectorAll("h2,label,button").forEach(el=>{if(!el.dataset.en&&el.children.length===0)el.dataset.en=el.textContent.trim();});
-  const lb=$("lang-btn"); if(lb)lb.onclick=()=>{lang=lang==="hi"?"en":"hi";applyLang();};
-  applyLang(); renderTrack();
+  buildLangPicker(); applyLang(); renderTrack();
+  const stateSel=$("state");
+  if(stateSel)stateSel.addEventListener("change",()=>{
+    if(localStorage.getItem("cf-lang-manual"))return;
+    const code=I18N.STATE_LANG[stateSel.value];
+    if(code&&code!==lang){lang=code;applyLang();}
+  });
   const lp=localStorage.getItem("cf-last-period"); if(lp&&$("last-period")){$("last-period").value=lp;$("remind-out").textContent=remindMsg();}
   $("remind-btn").onclick=enableReminders; $("ics-btn").onclick=downloadICS;
   $("trk-save").onclick=()=>{const t=loadTrack();t[today()]={water:+$("trk-water").value||0,sleep:+$("trk-sleep").value||0,mood:$("trk-mood").value};localStorage.setItem("cf-track",JSON.stringify(t));renderTrack();};
@@ -91,5 +103,5 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("print-btn").onclick=()=>window.print();
   document.addEventListener("cf-plan",e=>onPlan(e.detail));
 });
-if(typeof module!=="undefined"&&module.exports)module.exports={HI};
+if(typeof module!=="undefined"&&module.exports)module.exports={applyLang};
 })();

@@ -30,7 +30,7 @@ Enter age, height, current weight, goal weight, activity, cycle day/length, diet
 - **7-day chart** 📅: a varied week from your state's dishes (4 options per meal slot), fruit of the day and nutrient focus per day, with protein/carbs/nutrients per meal.
 - **PCOD/PCOS-friendly guidance** (tick the box): plate method, foods to favour, limit-not-ban list, Indian swaps, movement and myth-busting per the 2023 International PCOS Guideline — no bans, no dairy/gluten/soya elimination, education only.
 - **Nutrients from food**: vitamins A (retinol + beta-carotene), B-complex incl. niacin/niacinamide, C, D, E, K, omega-3, iron, calcium, magnesium and more — ICMR-NIN women's RDAs and Indian food sources, plus every region's fruits/vegetables/greens/pulses/grains/nuts/fermented foods.
-- **Hindi toggle** 🇮🇳: one tap switches the app UI to हिंदी (choice remembered).
+- **All state languages** 🇮🇳: language picker with English + all 22 scheduled languages (हिंदी, বাংলা, తెలుగు, தமிழ், मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ଓଡ଼ିଆ, ਪੰਜਾਬੀ, অসমীয়া, اردو, संस्कृतम्, मैथिली, कोंकणी, नेपाली, डोगरी, बड़ो, ꯃꯩꯇꯩꯂꯣꯟ, ᱥᱟᱱᱛᱟᱲᱤ, سنڌي, کٲشیر), each labelled with its states; picking your state auto-suggests its language, choice remembered, Hindi/English fallback. Meal names stay as local dish names.
 - **Period reminders** 🔔: enter last period date → PWA notifications (2 days before + expected day, while app is open) plus a downloadable calendar (.ics) reminder that works always.
 - **Grocery list** 🛒: auto-generated from your 7-day chart with My Plate quantities, copyable.
 - **Water / sleep / mood tracker** 💧😴: daily log with 7-day history, stored only on your device.
@@ -82,6 +82,6 @@ make test   # go vet + go test ./...
 
 ## Roadmap
 
-Cycle-history tracking & phase prediction, weight-trend check-ins that adapt calories, grocery lists from My Plate quantities, more dishes per state (contributions welcome — see CONTRIBUTING), Hindi/regional-language UI.
+Cycle-history tracking & phase prediction, weight-trend check-ins that adapt calories, grocery lists from My Plate quantities, more dishes per state (contributions welcome — see CONTRIBUTING), more regional-language depth (plan text).
 
 MIT © Samanta Kumari
