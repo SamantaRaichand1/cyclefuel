@@ -1,0 +1,246 @@
+
+"use strict";
+/* CycleFuel static engine: faithful client-side port of the Go
+   internal/nutrition package (same formulas, floors and data).
+   Everything runs in your browser; nothing is sent or stored. */
+const DATA = {"regions": [{"id": "north-plains", "name": "Punjab, Haryana, Delhi & Himachal", "states": ["Punjab", "Haryana", "Delhi", "Himachal Pradesh", "Chandigarh"], "staples": ["wheat roti", "bajra/makki roti", "rajma", "chole", "sarson/methi saag", "curd & lassi", "seasonal sabzi"], "ironFoods": ["sarson/methi/bathua saag", "rajma & kala chana", "sesame (til) & jaggery", "dates & raisins"], "breakfast": ["moong-dal chilla with mint chutney + seasonal fruit", "vegetable dalia with peas and peanuts"], "lunch": ["sarson or methi saag + makki/bajra roti + onion-tomato salad", "rajma or chole + jeera rice (measured) + big salad"], "snack": ["roasted chana + guava or an orange", "sprouted moong chaat with lemon and cucumber"], "dinner": ["dal tadka (1 tsp ghee) + seasonal sabzi + roti", "mixed dal + bhindi/gajar-matar sabzi + roti"], "protein": {"vegetarian": "paneer or hung curd (100g)", "vegan": "soya chunks or tofu (80-100g) + peanuts", "eggetarian": "2-3 eggs", "non_vegetarian": "grilled chicken or fish (120g)"}, "treats": [{"name": "Jalebi", "portion": "2 small pieces", "calories": 160}, {"name": "Sweet lassi", "portion": "1 small glass (200ml)", "calories": 180}]}, {"id": "up-uttarakhand", "name": "Uttar Pradesh & Uttarakhand", "states": ["Uttar Pradesh", "Uttarakhand"], "staples": ["arhar/urad dal", "tehri", "mandua (ragi) & jhangora (barnyard millet)", "bhatt & gahat dal", "mustard greens", "amla & citrus"], "ironFoods": ["bhatt/gahat dal", "mandua", "methi & chaulai greens", "til-jaggery ladoo (small)"], "breakfast": ["vegetable tehri or poha with peanuts + fruit", "mandua cheela with mint chutney"], "lunch": ["arhar dal + seasonal sabzi + roti/rice + salad with lemon", "bhatt ki churkani or gahat dal + mandua roti + greens"], "snack": ["roasted makhana or chana + amla/guava", "sprout chaat with lemon"], "dinner": ["urad/masoor dal + aloo-methi or lauki sabzi + roti", "jhangora khichdi with vegetables and dal"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks (80g dry) or tofu", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken curry (120g, home-style)"}, "treats": [{"name": "Imarti / jalebi", "portion": "2 small pieces", "calories": 160}, {"name": "Bal mithai", "portion": "1 small piece", "calories": 140}]}, {"id": "bihar-jharkhand", "name": "Bihar & Jharkhand", "states": ["Bihar", "Jharkhand"], "staples": ["sattu", "litti (baked, less ghee)", "arhar/masoor dal", "rice", "mustard oil (measured)", "saag & seasonal vegetables", "makhana"], "ironFoods": ["sattu & chana", "saag (sarson, bathua, chaulai)", "sesame & jaggery", "dates"], "breakfast": ["sattu drink (savoury, lemon & roasted jeera) + fruit", "chura (poha) with peas, peanuts and vegetables"], "lunch": ["arhar dal + rice (measured) + seasonal sabzi + salad with lemon", "litti (2, baked) + chokha (brinjal-tomato) + dal"], "snack": ["roasted makhana + guava", "sattu laddoo (1 small) or roasted chana"], "dinner": ["masoor dal + saag sabzi + roti", "vegetable khichdi + salad + papad (roasted)"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks (80g dry)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish or chicken curry (120g)"}, "treats": [{"name": "Thekua", "portion": "1 piece", "calories": 150}, {"name": "Khaja", "portion": "1 small piece", "calories": 170}]}, {"id": "rajasthan", "name": "Rajasthan", "states": ["Rajasthan"], "staples": ["bajra roti", "ker sangri", "gatte", "moong/moth dal", "chaas", "til & groundnut", "amla & ber"], "ironFoods": ["bajra", "moth & moong dal", "til & jaggery", "ker sangri & greens when available"], "breakfast": ["moong dal cheela + mint chutney + fruit", "bajra khichdi with vegetables"], "lunch": ["dal + bajra roti + ker sangri or seasonal sabzi + chaas/salad", "gatte ki sabzi (steamed gatte) + roti + salad"], "snack": ["roasted chana/peanuts (small handful) + ber or guava", "chaas with roasted jeera + makhana"], "dinner": ["moong dal + lauki/tori sabzi + bajra roti", "dal baati, lighter: 1 baati + extra dal + salad (skip extra ghee)"], "protein": {"vegetarian": "paneer or curd/chaas (100g/1 glass)", "vegan": "soya chunks (80g dry) + peanuts", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken curry (120g)"}, "treats": [{"name": "Ghevar", "portion": "1 small slice", "calories": 200}, {"name": "Mawa kachori", "portion": "half", "calories": 210}]}, {"id": "gujarat", "name": "Gujarat, Daman & Diu", "states": ["Gujarat", "Dadra and Nagar Haveli and Daman and Diu"], "staples": ["thepla", "handvo", "dhokla", "undhiyu vegetables", "tuvar dal", "khichdi", "groundnut & sesame", "chaas"], "ironFoods": ["tuvar & moong dal", "methi thepla", "sesame & groundnut", "dates & figs"], "breakfast": ["methi thepla (2, less oil) + curd or soya curd + fruit", "vegetable handvo (2 slices) + mint chutney"], "lunch": ["tuvar dal + seasonal shaak + roti/rice + salad", "undhiyu-style mixed vegetables + roti + dal"], "snack": ["steamed dhokla (3-4 pieces) + mint chutney", "roasted chana + fruit"], "dinner": ["khichdi + kadhi-style curd/soya soup + papad (roasted)", "moong dal + bhindi shaak + roti"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish or chicken (120g)"}, "treats": [{"name": "Fafda-jalebi", "portion": "small portion", "calories": 220}, {"name": "Shrikhand", "portion": "half katori", "calories": 180}]}, {"id": "central", "name": "Madhya Pradesh & Chhattisgarh", "states": ["Madhya Pradesh", "Chhattisgarh"], "staples": ["poha", "dal bafla (lighter)", "bhutte ka kees", "arhar/moong dal", "jowar roti", "seasonal greens", "mahua-season fruits & ber"], "ironFoods": ["arhar & masoor dal", "jowar", "greens (chaulai, methi)", "til & jaggery"], "breakfast": ["Indori poha with peas, peanuts and lemon + fruit", "moong cheela + chutney"], "lunch": ["dal + jowar/wheat roti + seasonal sabzi + salad", "dal bafla, lighter: 1 bafla + extra dal + salad, ghee measured"], "snack": ["bhutte ka kees (small katori, less oil)", "roasted chana + guava/ber"], "dinner": ["masoor dal + lauki/beans sabzi + roti", "vegetable khichdi + salad"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks (80g dry)", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken/fish curry (120g)"}, "treats": [{"name": "Jalebi with poha", "portion": "2 small pieces", "calories": 160}, {"name": "Malpua", "portion": "1 small", "calories": 190}]}, {"id": "maharashtra-goa", "name": "Maharashtra & Goa", "states": ["Maharashtra", "Goa"], "staples": ["jowar/bajra bhakri", "pithla", "misal (sprouts)", "usal", "kokum & solkadhi", "coconut (measured)", "seasonal vegetables", "fish on the coast"], "ironFoods": ["matki & moong usal", "jowar/bajra bhakri", "drumstick & greens", "sesame & groundnut"], "breakfast": ["kanda poha with peanuts and lemon + fruit", "thalipeeth (multigrain, 1-2, less oil) + curd/soya curd"], "lunch": ["pithla + jowar bhakri + thecha (small) + salad", "usal or misal (sprouts, less oil/farsan) + pav/roti (measured)"], "snack": ["roasted chana or makhana + fruit", "solkadhi (small glass) + roasted peanuts (small handful)"], "dinner": ["dal + seasonal bhaji + bhakri/roti", "vegetable khichdi + salad + roasted papad"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish curry or chicken (120g)"}, "treats": [{"name": "Vada pav", "portion": "half", "calories": 180}, {"name": "Modak", "portion": "1 piece", "calories": 150}]}, {"id": "karnataka", "name": "Karnataka", "states": ["Karnataka"], "staples": ["ragi", "akki rotti", "bisi bele bath", "idli/dose", "avarekai & sprouts", "sambar vegetables", "curd rice (measured)", "banana & seasonal fruit"], "ironFoods": ["ragi", "avarekai & horse gram", "drumstick & greens", "sesame & jaggery"], "breakfast": ["idli (3) + sambar + coconut chutney (2 tbsp)", "ragi dose or akki rotti + vegetable sagu"], "lunch": ["bisi bele bath (measured) + raita/salad + papad (roasted)", "rice or ragi mudde + sambar + palya (vegetables) + salad"], "snack": ["sprouted horse gram/avarekai chaat with lemon", "roasted chana + banana or guava"], "dinner": ["ragi mudde or dosa + dal/sambar + vegetables", "vegetable khichdi (millet) + salad"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken or fish curry (120g)"}, "treats": [{"name": "Mysore pak", "portion": "1 small piece", "calories": 170}, {"name": "Filter coffee with sugar", "portion": "1 cup", "calories": 110}]}, {"id": "kerala", "name": "Kerala & Lakshadweep", "states": ["Kerala", "Lakshadweep"], "staples": ["puttu & kadala", "appam & stew", "avial/thoran", "kappa (tapioca)", "banana & jackfruit", "coconut (measured)", "fish on the coast"], "ironFoods": ["kadala (black chana)", "moringa & greens", "sesame & jaggery", "dates"], "breakfast": ["puttu (1 cup) + kadala curry", "appam (2) + vegetable stew"], "lunch": ["rice (measured) + sambar + thoran/avial + salad", "kappa (small portion) + dal or fish-curry-style gravy + vegetables"], "snack": ["roasted chana + banana", "sprout chaat with lemon"], "dinner": ["chapati or appam + vegetable stew/dal + thoran", "millet khichdi + vegetables"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish curry, sardines/mackerel (120g)"}, "treats": [{"name": "Unniyappam", "portion": "2 pieces", "calories": 160}, {"name": "Palada payasam", "portion": "half katori", "calories": 180}]}, {"id": "tamil-nadu", "name": "Tamil Nadu & Puducherry", "states": ["Tamil Nadu", "Puducherry"], "staples": ["idli/dosai", "pongal", "sambar & rasam", "kootu & poriyal", "millets (thinai, varagu, samai)", "curd", "banana & seasonal fruit"], "ironFoods": ["horse gram & black chana sundal", "moringa & greens", "ragi & millets", "sesame & jaggery"], "breakfast": ["idli (3) + sambar + chutney (2 tbsp)", "ven pongal (measured, less ghee) + sambar"], "lunch": ["rice or millet (measured) + sambar + poriyal + rasam + salad", "millet rice + kootu + vegetables + curd/soya curd"], "snack": ["sundal (chana/horse gram) with lemon", "roasted makhana + fruit"], "dinner": ["dosai (2) + sambar + vegetables", "millet khichdi + rasam + poriyal"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish or chicken curry (120g)"}, "treats": [{"name": "Filter coffee with sugar", "portion": "1 cup", "calories": 110}, {"name": "Mysore pak / adhirasam", "portion": "1 small piece", "calories": 170}]}, {"id": "deccan", "name": "Andhra Pradesh & Telangana", "states": ["Andhra Pradesh", "Telangana"], "staples": ["rice & millets", "pappu (dal)", "gongura & greens", "pesarattu", "sambar/rasam", "groundnut & sesame", "tamarind & lemon"], "ironFoods": ["gongura & greens", "pesarattu/moong", "horse gram", "sesame & jaggery"], "breakfast": ["pesarattu (2) + ginger chutney + fruit", "idli (3) + sambar + chutney (2 tbsp)"], "lunch": ["rice or millet (measured) + pappu + vegetable curry + salad", "jowar roti + dal + gongura/greens curry"], "snack": ["roasted chana/peanuts (small handful) + guava", "sprout chaat with lemon"], "dinner": ["millet khichdi + rasam + vegetables", "roti + dal + seasonal curry"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken or fish curry (120g)"}, "treats": [{"name": "Double ka meetha", "portion": "half katori", "calories": 200}, {"name": "Pootharekulu", "portion": "1 piece", "calories": 150}]}, {"id": "bengal-odisha", "name": "West Bengal & Odisha", "states": ["West Bengal", "Odisha"], "staples": ["rice", "dalma & dal", "posto (poppy seed, measured)", "shukto & seasonal vegetables", "mustard oil (measured)", "fish", "pakhala (fermented rice, measured)"], "ironFoods": ["masoor & arhar dal", "greens (palong, lal shaak)", "sesame & jaggery", "dates"], "breakfast": ["vegetable poha/chirer pulao with peanuts + fruit", "idli or upma + sambar/chutney"], "lunch": ["rice (measured) + dal/dalma + seasonal sabzi + salad with lemon", "pakhala (measured rice) + dalma + vegetables"], "snack": ["roasted chana/makhana + fruit", "sprout chaat with lemon"], "dinner": ["roti + dal + shukto/mixed vegetables", "vegetable khichdi + salad"], "protein": {"vegetarian": "paneer/chhena or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish curry, rohu/ilish-seasonal (120g)"}, "treats": [{"name": "Mishti doi", "portion": "half katori", "calories": 150}, {"name": "Rosogolla", "portion": "1 piece", "calories": 140}]}, {"id": "northeast", "name": "Assam & the North-East", "states": ["Assam", "Arunachal Pradesh", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Tripura", "Sikkim"], "staples": ["rice (measured)", "dal & black gram", "fermented soybean (axone, small amounts)", "bamboo shoot & seasonal greens", "sesame", "citrus & pineapple", "fish"], "ironFoods": ["black gram & dal", "greens & moringa", "sesame", "dates & raisins"], "breakfast": ["rice flakes/poha with vegetables and peanuts + fruit", "millet or rice porridge + sprouts"], "lunch": ["rice (measured) + dal + seasonal greens/vegetables + salad with lemon", "rice + vegetable stew with bamboo shoot + dal"], "snack": ["roasted chana + pineapple/citrus", "sprout chaat with lemon"], "dinner": ["roti or rice (measured) + dal + vegetables", "vegetable soup + dal + small rice portion"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu or fermented soybean (small portion)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish curry (120g)"}, "treats": [{"name": "Pitha", "portion": "1 piece", "calories": 150}, {"name": "Sweet rice pudding", "portion": "half katori", "calories": 180}]}, {"id": "himalayan", "name": "Jammu & Kashmir and Ladakh", "states": ["Jammu and Kashmir", "Ladakh"], "staples": ["rajma", "haak & greens", "rice/roti", "barley & buckwheat", "apricot & walnut", "kahwa", "seasonal vegetables"], "ironFoods": ["rajma & black gram", "haak/greens", "dried apricot & dates", "sesame"], "breakfast": ["vegetable dalia or barley porridge + walnuts (small handful) + fruit", "moong cheela + chutney"], "lunch": ["rajma + rice (measured) + haak/greens + salad with lemon", "dal + roti + seasonal vegetables"], "snack": ["roasted chana + dried apricots (4-5)", "kahwa (unsweetened) + roasted makhana"], "dinner": ["dal + greens sabzi + roti", "thukpa-style vegetable soup with noodles (measured) + dal"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "chicken or fish (120g)"}, "treats": [{"name": "Sweet kahwa", "portion": "1 cup", "calories": 90}, {"name": "Shufta", "portion": "small portion", "calories": 200}]}, {"id": "islands", "name": "Andaman & Nicobar Islands", "states": ["Andaman and Nicobar Islands"], "staples": ["rice (measured)", "coconut (measured)", "banana & papaya", "tapioca/yam", "dal", "fish & seafood"], "ironFoods": ["dal & chana", "greens & moringa", "sesame & jaggery", "dates"], "breakfast": ["idli/upma + sambar + fruit", "banana + sprouts + coconut chutney (2 tbsp)"], "lunch": ["rice (measured) + dal + vegetable curry + salad with lemon", "tapioca/yam (small portion) + dal + greens"], "snack": ["roasted chana + papaya/banana", "sprout chaat with lemon"], "dinner": ["roti/rice (measured) + dal + vegetables", "vegetable soup + dal + small rice portion"], "protein": {"vegetarian": "paneer or curd (100g)", "vegan": "soya chunks/tofu (80-100g)", "eggetarian": "2-3 eggs", "non_vegetarian": "fish curry (120g)"}, "treats": [{"name": "Coconut sweet", "portion": "1 small piece", "calories": 150}, {"name": "Banana fritter", "portion": "half", "calories": 170}]}], "states": ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"]};
+
+const ACTIVITY = {sedentary:1.2, light:1.375, moderate:1.55, active:1.725, athlete:1.9};
+const DISCLAIMER = "General nutrition education only — not medical advice. Cycle tracking here is an estimate and is not contraception or a diagnosis. If you are pregnant, breastfeeding, under 18, have PCOS/endometriosis, diabetes, an eating disorder history, or take medication affected by diet, talk to a doctor or registered dietitian before changing how you eat.";
+
+const GUIDES = {
+  menstrual:{headline:"Rest, iron and warmth",
+    what:"Oestrogen and progesterone are low; you are losing iron and may feel tired or crampy.",
+    focus:["iron","vitamin C (helps iron absorption)","magnesium","omega-3"],
+    eatMore:["lentils / rajma / chole with lemon","spinach + paneer or tofu","dates, raisins, sesame","warm soups and khichdi"],
+    hungerTip:"Warm, voluminous meals (soups, dal, khichdi) fill the stomach for fewer calories and ease cramps.",
+    extraKcal:0, treatShare:0.12},
+  follicular:{headline:"Energy rising — build the habit",
+    what:"Oestrogen rises, energy and insulin sensitivity usually improve; this is often the easiest phase to stick to a plan.",
+    focus:["protein","fibre","fermented foods"],
+    eatMore:["eggs / Greek yoghurt / soya","oats and millets","colourful salads","sprouts and curd / kefir"],
+    hungerTip:"Front-load protein at breakfast (30g+) — it measurably reduces evening snacking.",
+    extraKcal:0, treatShare:0.10},
+  ovulation:{headline:"Peak energy — keep it light and fresh",
+    what:"Oestrogen peaks around ovulation; appetite is often naturally lower and workouts feel easier.",
+    focus:["antioxidants","fibre","hydration"],
+    eatMore:["berries and citrus","leafy greens","quinoa / brown rice bowls","nuts and seeds in small portions"],
+    hungerTip:"Use the natural appetite dip — do not force extra food, but hit your protein target.",
+    extraKcal:0, treatShare:0.10},
+  luteal:{headline:"Cravings are biology, not failure",
+    what:"Progesterone rises, body temperature and resting energy use increase (~100-300 kcal/day in studies), and serotonin dips drive carb and sweet cravings, especially in the last week.",
+    focus:["complex carbs","magnesium","calcium","vitamin B6","protein"],
+    eatMore:["sweet potato, oats, whole-grain roti/rice","banana, dark chocolate (small)","curd / milk / fortified soya","chickpeas, nuts, seeds"],
+    hungerTip:"Plan a satisfying carb + protein snack at 4-5pm instead of fighting cravings until dinner — planned beats willpower.",
+    extraKcal:150, treatShare:0.15}
+};
+
+const TREATS = [
+  {name:"Dark chocolate",portion:"4 squares (20g)",calories:110},
+  {name:"Ice cream",portion:"1 small scoop (80ml)",calories:150},
+  {name:"Masala chips",portion:"small pack (30g)",calories:160},
+  {name:"Samosa",portion:"1 medium",calories:180},
+  {name:"Gulab jamun",portion:"1 piece",calories:150},
+  {name:"Cookies",portion:"2 pieces",calories:160},
+  {name:"Brownie",portion:"half a café brownie",calories:200},
+  {name:"Sweet chai / cold coffee",portion:"1 cup with sugar",calories:120},
+  {name:"Pizza",portion:"1 slice",calories:280},
+  {name:"Burger",portion:"half a regular burger",calories:300},
+  {name:"French fries",portion:"small portion (70g)",calories:210},
+  {name:"Cake / pastry",portion:"1 small slice",calories:250}
+];
+
+function phaseFor(day, length){
+  const ov = length - 14;
+  if (day <= 5) return "menstrual";
+  if (day >= ov - 1 && day <= ov + 1) return "ovulation";
+  if (day > ov + 1) return "luteal";
+  return "follicular";
+}
+function regionForState(state){
+  if (!state) return {region: DATA.regions[0], stateName: ""};
+  for (const r of DATA.regions) if (r.states.includes(state)) return {region: r, stateName: state};
+  throw new Error("State not recognised: " + state);
+}
+function portionGuide(goal){
+  if (goal === "lose") return "Lose: keep the dish, shrink the cereal (rice/roti/bread) by about one-third, double the vegetables/salad, keep dal/protein full, oil/ghee measured (1 tsp per dish). You should still leave the table full.";
+  if (goal === "gain") return "Gain: keep the dish, add one extra cereal portion plus 1 tsp ghee/oil or a handful of peanuts/coconut, and finish the protein. Add a milk/soya-milk or peanut-butter snack if appetite is low — gain slowly, mostly muscle with strength training.";
+  return "Maintain: standard home portions — cereal about 1/4 of the plate, protein/dal 1/4, vegetables/salad 1/2 (ICMR-NIN My Plate proportions), oil measured.";
+}
+function cycleNote(phase, r){
+  if (phase === "menstrual") return "Period days: add a local iron food (" + r.ironFoods.join(", ") + ") with lemon/amla/citrus for absorption; keep tea/coffee 1-2 hours away from iron-rich meals.";
+  if (phase === "luteal") return "Luteal: complex carbs + calcium/magnesium (curd/milk or fortified soya, banana, nuts/seeds, whole grains) steady cravings; your planned treat is already in today's budget.";
+  if (phase === "follicular") return "Follicular: energy is rising — fermented foods (curd, idli/dosa batter, pakhala, kanji) and protein-first breakfasts build the habit now.";
+  return "Ovulation: appetite often dips — keep meals fresh and protein-anchored, hydrate well, do not force extra food.";
+}
+function validate(inp){
+  const bad = (cond, msg) => { if (cond) throw new Error(msg); };
+  bad(inp.age < 18 || inp.age > 80, "Age must be between 18 and 80 (this tool is for adults).");
+  bad(inp.heightCm < 120 || inp.heightCm > 220, "Height must be between 120 and 220 cm.");
+  bad(inp.currentKg < 35 || inp.currentKg > 300, "Current weight must be between 35 and 300 kg.");
+  bad(inp.goalKg < 35 || inp.goalKg > 300, "Goal weight must be between 35 and 300 kg.");
+  bad(inp.cycleLength < 21 || inp.cycleLength > 40, "Cycle length must be between 21 and 40 days.");
+  bad(inp.cycleDay < 1 || inp.cycleDay > inp.cycleLength, "Cycle day must be between 1 and your cycle length.");
+  bad(!(inp.activity in ACTIVITY), "Pick an activity level.");
+  const bmi = inp.goalKg / Math.pow(inp.heightCm / 100, 2);
+  bad(bmi < 18.5, "Goal weight implies a BMI of " + bmi.toFixed(1) + ", below the healthy range (18.5+); please choose a higher goal or talk to a clinician.");
+}
+function buildPlan(inp){
+  validate(inp);
+  const bmr = 10 * inp.currentKg + 6.25 * inp.heightCm - 5 * inp.age - 161; // Mifflin–St Jeor, women
+  const tdee = bmr * ACTIVITY[inp.activity];
+  const phase = phaseFor(inp.cycleDay, inp.cycleLength);
+  const guide = GUIDES[phase];
+  const delta = inp.goalKg - inp.currentKg;
+  const warnings = [];
+  let weekly = 0;
+  if (delta < -0.5){
+    weekly = -0.5;
+    if (inp.weeksToGoal > 0){
+      weekly = Math.max(delta / inp.weeksToGoal, -0.5);
+      if (delta / inp.weeksToGoal < -0.5) warnings.push("Your timeline implied faster loss than 0.5 kg/week, so the pace was capped for safety and sustainability.");
+    }
+  } else if (delta > 0.5){
+    weekly = 0.25;
+    if (inp.weeksToGoal > 0) weekly = Math.min(delta / inp.weeksToGoal, 0.25);
+  }
+  let target = tdee + weekly * 7700 / 7 + guide.extraKcal;
+  if (target < 1400){
+    target = 1400;
+    warnings.push("Calories were raised to the 1400 kcal safety floor; weight change will be slower than the headline pace. Do not eat below this without clinical supervision.");
+    weekly = (target - guide.extraKcal - tdee) * 7 / 7700;
+  }
+  const targetInt = Math.round(target / 10) * 10;
+  const treat = Math.round(targetInt * guide.treatShare / 10) * 10;
+  let protein = Math.round(1.6 * Math.min(inp.currentKg, inp.goalKg + 10));
+  if (protein < 75) protein = 75;
+  const fat = Math.round(targetInt * 0.28 / 9);
+  let carbs = Math.floor((targetInt - protein * 4 - fat * 9) / 4);
+  if (carbs < 100) carbs = 100;
+  let fibre = Math.floor(targetInt / 1000) * 14;
+  if (fibre < 30) fibre = 30;
+  const weeks = weekly !== 0 ? Math.ceil(Math.abs(delta / weekly)) : 0;
+  const {region, stateName} = regionForState(inp.state);
+  const goal = delta < -0.5 ? "lose" : (delta > 0.5 ? "gain" : "maintain");
+  const bmi = inp.currentKg / Math.pow(inp.heightCm / 100, 2);
+  let bmiCat = "healthy (Indian/Asian range 18.5-22.9)";
+  if (bmi < 18.5){ bmiCat = "underweight (<18.5)"; warnings.push("Your current BMI is below 18.5. Please talk to a doctor or dietitian about healthy weight gain and rule out medical causes before following a calorie plan."); }
+  else if (bmi >= 27.5) bmiCat = "obese by Indian/Asian cut-off (27.5+)";
+  else if (bmi >= 23) bmiCat = "overweight by Indian/Asian cut-off (23-27.4)";
+  if (inp.waistCm > 80) warnings.push("Waist above 80 cm in women is linked to higher metabolic risk in ICMR-NIN guidance — worth discussing at your next health check, whatever the scale says.");
+  if (goal === "gain" && bmi >= 23) warnings.push("You chose a higher goal weight while already above the Indian healthy BMI range. This plan follows your goal, but consider discussing muscle-focused gain with a clinician or dietitian.");
+
+  const nourishing = targetInt - treat;
+  const pick = opts => opts[(inp.cycleDay - 1) % opts.length];
+  const prot = region.protein[inp.diet];
+  const note = cycleNote(phase, region);
+  const mk = (name, share, protShare, dish, extra, why) => ({
+    name, calories: Math.round(nourishing * share / 10) * 10,
+    proteinG: Math.floor(protein * protShare / 100),
+    items: [dish, "Protein: " + prot].concat(extra ? [extra] : []),
+    why, portionGuide: portionGuide(goal), cycleNote: note
+  });
+  const meals = [
+    mk("Breakfast", .27, 30, pick(region.breakfast), "Tea/coffee with little or no sugar", "Local breakfast + protein first: steadies blood sugar and cravings all day."),
+    mk("Lunch", .35, 35, pick(region.lunch), "Salad/vegetables to fill half the plate", "The biggest meal, from your own region's kitchen — protein + fibre + volume."),
+    mk("Planned snack", .13, 10, pick(region.snack), "", "A planned 4-5pm snack prevents the 7pm binge, especially in the luteal phase."),
+    mk("Dinner", .25, 25, pick(region.dinner), "", "Lighter than lunch, still protein-anchored so you do not wake up ravenous.")
+  ];
+  const catalogue = region.treats.concat(TREATS);
+  const matched = [], rest = [];
+  for (const t of catalogue){
+    if (t.calories > treat) continue;
+    const hit = (inp.cravings || []).some(c => c.trim() && t.name.toLowerCase().includes(c.trim().toLowerCase()));
+    (hit ? matched : rest).push(t);
+  }
+  const scale = targetInt / 2000, round5 = v => Math.round(v * scale / 5) * 5;
+  return {
+    phase, guide, bmr: Math.round(bmr), tdee: Math.round(tdee),
+    targetCalories: targetInt, nourishingCalories: nourishing,
+    treatCalories: treat, treatSharePct: Math.round(guide.treatShare * 100),
+    macros: {proteinG: protein, carbsG: carbs, fatG: fat, fibreG: fibre},
+    weeklyChangeKg: Math.round(weekly * 100) / 100, weeksToGoal: weeks,
+    meals, treatOptions: matched.concat(rest).slice(0, 6),
+    goal, state: stateName, region: region.name, staples: region.staples, ironFoods: region.ironFoods,
+    currentBmi: Math.round(bmi * 10) / 10, bmiCategory: bmiCat,
+    india: {
+      ironMg: 29, calciumMg: 1000, saltMaxG: 5,
+      sugarMaxG: Math.floor(targetInt * 5 / 100 / 4), oilG: Math.round(27 * scale),
+      myPlate: {cereals: round5(250), pulses: round5(85), milkMl: round5(300), vegetables: round5(400), fruits: round5(100), nutsSeeds: round5(35)},
+      populationNote: "NFHS-5 (2019-21): 57% of Indian women aged 15-49 were anaemic and 24% were overweight or obese, while underweight persists — India carries under- and over-nutrition together. That is why every plan here protects iron, protein and calcium at any calorie level.",
+      cerealPulse: "ICMR-NIN: combine cereals and pulses about 3:1 (raw weight) for complete protein; milk/curd or soya improves it further. Vegetarian plans here follow that pattern with local dals."
+    },
+    hungerGuards: [guide.hungerTip,
+      "Protein at every meal + fibre 30g+/day (ICMR-NIN range for Indians): the two strongest levers against hunger.",
+      "Fill half the plate with vegetables/salad — volume stretches the stomach with few calories.",
+      "Sleep 7-9h: one short night raises ghrelin (hunger hormone) and next-day cravings.",
+      "Eat the treat sitting down, slowly, after a protein-rich meal — planned, not snatched.",
+      "If you are genuinely hungry, eat 150-200 kcal of protein/fibre food. One snack never ruins a week; quitting does."],
+    warnings, disclaimer: DISCLAIMER,
+    coachNote: guide.headline + ". " + guide.what + " Today: " + nourishing +
+      " kcal of nourishing food plus " + treat + " kcal of guilt-free treats you actually enjoy — planned, not earned, not punished. " + guide.hungerTip
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA};
+
+if (typeof document !== "undefined"){
+  const f = document.getElementById("f"), out = document.getElementById("out"),
+        err = document.getElementById("err"), btn = document.getElementById("btn");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const sel = document.getElementById("state");
+  DATA.states.forEach(st => { const o = document.createElement("option"); o.value = st; o.textContent = st; sel.appendChild(o); });
+  const regionsEl = document.getElementById("regions");
+  regionsEl.innerHTML = DATA.regions.map(r =>
+    `<div class="meal"><h3>${esc(r.name)}</h3><p class="muted">${esc(r.states.join(", "))}</p>
+     <p>${r.staples.map(s => '<span class="chip">' + esc(s) + "</span>").join("")}</p>
+     <p class="muted">Local iron foods: ${esc(r.ironFoods.join(", "))}</p></div>`).join("");
+  f.addEventListener("submit", e => {
+    e.preventDefault(); err.style.display = "none"; btn.disabled = true; btn.textContent = "Planning…";
+    const d = new FormData(f);
+    try {
+      const p = buildPlan({
+        age: +d.get("age"), heightCm: +d.get("height_cm"),
+        currentKg: +d.get("current_weight_kg"), goalKg: +d.get("goal_weight_kg"),
+        activity: d.get("activity"), cycleDay: +d.get("cycle_day"),
+        cycleLength: +d.get("cycle_length"), diet: d.get("diet"), state: d.get("state"),
+        waistCm: +d.get("waist_cm") || 0,
+        cravings: d.get("cravings").split(",").map(s => s.trim()).filter(Boolean)
+      });
+      render(p);
+    } catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
+    btn.disabled = false; btn.textContent = "Build my plan";
+  });
+  function render(p){
+    const g = p.guide;
+    const pace = p.weeklyChangeKg === 0 ? "maintenance" :
+      (p.weeklyChangeKg < 0 ? "losing ~" + Math.abs(p.weeklyChangeKg) + " kg/week" : "gaining ~" + p.weeklyChangeKg + " kg/week");
+    out.innerHTML = `
+    <p class="muted" style="text-transform:capitalize;margin:0">${esc(p.phase)} phase · ${esc(g.headline)} · goal: ${esc(p.goal)} · ${esc(p.region)} food</p>
+    <div class="big">${p.targetCalories} kcal <span style="font-size:16px;color:var(--muted)">today · ${pace}${p.weeksToGoal ? " · ~" + p.weeksToGoal + " weeks to goal" : ""}</span></div>
+    <div class="bar"><div class="n" style="width:${100 - p.treatSharePct}%"></div><div class="t" style="width:${p.treatSharePct}%"></div></div>
+    <p>🥗 <b>${p.nourishingCalories} kcal</b> nourishing food &nbsp;·&nbsp; 🍫 <b>${p.treatCalories} kcal</b> guilt-free treats (${p.treatSharePct}%) — planned in, not cheating.</p>
+    <div class="grid">
+      <div class="stat"><b>${p.macros.proteinG}g</b>protein</div><div class="stat"><b>${p.macros.carbsG}g</b>carbs</div>
+      <div class="stat"><b>${p.macros.fatG}g</b>fat</div><div class="stat"><b>${p.macros.fibreG}g</b>fibre</div>
+      <div class="stat"><b>${p.tdee}</b>TDEE kcal</div><div class="stat"><b>${p.bmr}</b>BMR kcal</div></div>
+    <div class="note">💬 ${esc(p.coachNote)}</div>
+    ${p.warnings.map(w => '<div class="warn">⚠️ ' + esc(w) + "</div>").join("")}
+    <h2>Focus this phase</h2><p>${g.focus.map(n => '<span class="chip">' + esc(n) + "</span>").join("")}</p>
+    <p class="muted">Eat more: ${g.eatMore.map(esc).join(" · ")}</p>
+    <p class="muted">Local staples: ${esc(p.staples.join(", "))}. Local iron foods: ${esc(p.ironFoods.join(", "))}.</p>
+    <h2>Today's meals</h2>
+    ${p.meals.map(m => `<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.proteinG}g protein</h3>
+      <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul><p class="muted">${esc(m.why)}</p>
+      <p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></div>`).join("")}
+    <h2>Indian reference values (ICMR-NIN)</h2>
+    <p class="muted">BMI ${p.currentBmi} — ${esc(p.bmiCategory)}. Iron RDA ${p.india.ironMg}mg · calcium ${p.india.calciumMg}mg · salt ≤${p.india.saltMaxG}g · added sugar ≤${p.india.sugarMaxG}g · cooking oil ~${p.india.oilG}g today.</p>
+    <p class="muted">My Plate for your day (raw weights): cereals/millets ${p.india.myPlate.cereals}g · pulses ${p.india.myPlate.pulses}g · milk/curd ${p.india.myPlate.milkMl}ml · vegetables/greens ${p.india.myPlate.vegetables}g · fruit ${p.india.myPlate.fruits}g · nuts/seeds ${p.india.myPlate.nutsSeeds}g.</p>
+    <p class="muted">${esc(p.india.populationNote)}</p><p class="muted">${esc(p.india.cerealPulse)}</p>
+    <h2>Pick your treat (fits ${p.treatCalories} kcal)</h2>
+    ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
+    <h2>Stay full, not hungry</h2><ul>${p.hungerGuards.map(h => "<li>" + esc(h) + "</li>").join("")}</ul>`;
+    document.getElementById("disc").textContent = p.disclaimer;
+    out.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+}
