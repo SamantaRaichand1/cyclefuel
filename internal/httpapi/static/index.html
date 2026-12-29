@@ -16,6 +16,8 @@ input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-size:16px;font-weight:600;cursor:pointer}
 button:disabled{opacity:.6}
+button.mini{width:auto;margin:8px 8px 0 0;padding:8px 13px;border:1px solid var(--line);background:#fdf2f7;color:var(--ink);font-size:14px;border-radius:99px}
+.rebuild-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.rebuild-row button{width:auto;margin:0}
 .big{font-size:40px;font-weight:800}.muted{color:var(--muted);line-height:1.55}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 .stat{border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:22px;display:block}
@@ -48,7 +50,7 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <label>Your state (meals from your area)</label><select name="state" id="state"><option value="">Pan-India</option></select>
 <label><input type="checkbox" name="pcos" style="width:auto"> PCOD/PCOS guidance</label><label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
 <button id="btn">Build my plan</button>
-<p class="muted" style="font-size:13px">No account. Plans are stored anonymously on this server only.</p>
+<p class="muted" style="font-size:13px">No account. Plans are stored anonymously on this server only; 👎 dislikes are remembered on this device only.</p>
 </form></section>
 <section>
 <div class="err" id="err"></div>
@@ -58,14 +60,29 @@ footer{max-width:980px;margin:auto;padding:0 20px 40px;color:var(--muted);font-s
 <script>
 const f=document.getElementById('f'),out=document.getElementById('out'),err=document.getElementById('err'),btn=document.getElementById('btn');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-f.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';btn.disabled=true;btn.textContent='Planning…';
+let lastBody=null,lastSig='',variant=0,mealSwaps={};
+let disliked=(()=>{try{const v=JSON.parse(localStorage.getItem('cf-disliked-dishes')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
+async function fetchPlan(){err.style.display='none';
+ try{const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({...lastBody,variant,meal_swaps:mealSwaps,disliked_dishes:disliked})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong');render(j);}
+ catch(ex){err.textContent=ex.message;err.style.display='block';}}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-plan-action]');
+ if(!el||!lastBody)return;const a=el.dataset.planAction;
+ if(a==='rebuild'){variant++;mealSwaps={};}
+ else if(a==='swap'){const k=el.dataset.day+':'+el.dataset.slot;mealSwaps[k]=(mealSwaps[k]||0)+1;}
+ else if(a==='dislike'){if(!disliked.includes(el.dataset.dish))disliked.push(el.dataset.dish);
+  localStorage.setItem('cf-disliked-dishes',JSON.stringify(disliked));mealSwaps={};}
+ else if(a==='clear-dislikes'){disliked=[];localStorage.setItem('cf-disliked-dishes','[]');mealSwaps={};}
+ else return;fetchPlan();});
+f.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;btn.textContent='Planning…';
  const d=new FormData(f);const body={age_years:+d.get('age_years'),height_cm:+d.get('height_cm'),
  current_weight_kg:+d.get('current_weight_kg'),goal_weight_kg:+d.get('goal_weight_kg'),activity:d.get('activity'),
  cycle_day:+d.get('cycle_day'),cycle_length:+d.get('cycle_length'),diet:d.get('diet'),state:d.get('state'),pcos:!!d.get('pcos'),
  cravings:d.get('cravings').split(',').map(s=>s.trim()).filter(Boolean)};
- try{const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const j=await r.json();if(!r.ok)throw new Error(j.error||'Something went wrong');render(j);}
- catch(ex){err.textContent=ex.message;err.style.display='block';}
+ const sig=JSON.stringify(body);
+ if(sig===lastSig){variant++;mealSwaps={};}else{variant=0;mealSwaps={};}
+ lastBody=body;lastSig=sig;await fetchPlan();
  btn.disabled=false;btn.textContent='Build my plan';});
 fetch('/api/regions').then(r=>r.json()).then(j=>{const sel=document.getElementById('state');
  j.states.forEach(st=>{const o=document.createElement('option');o.value=st;o.textContent=st;sel.appendChild(o);});}).catch(()=>{});
@@ -85,13 +102,17 @@ function render(rec){const p=rec.plan,g=p.guide;
  <h2>Focus this phase</h2><p>${g.focus_nutrients.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')}</p>
  <p class="muted">Eat more: ${g.eat_more.map(esc).join(' · ')}</p>
  ${p.pcos_guide?`<h2>${esc(p.pcos_guide.headline)}</h2><p>${p.pcos_guide.favour.map(esc).join(' · ')}</p><p class="muted">${esc(p.pcos_guide.note)}</p>`:''}
- <h2>7-day chart</h2>${(p.week_plan||[]).map(d=>`<div class="meal"><h3>Day ${d.day} · ${esc(d.phase)}</h3><p class="muted">Fruit: ${esc(d.fruit_of_the_day)} · ${esc(d.nutrient_focus)}</p><ul>${d.meals.map(m=>'<li><b>'+esc(m.name)+'</b>: '+esc(m.items[0])+' ('+m.calories+' kcal)</li>').join('')}</ul></div>`).join('')}
+ <h2>7-day chart</h2><div class="rebuild-row"><button type="button" data-plan-action="rebuild">🔀 Rebuild / shuffle plan</button><span class="muted">Different meals, same ${p.target_calories} kcal &amp; ${p.macros.protein_g}g protein.</span></div>
+ ${(p.week_plan||[]).map(d=>`<div class="meal"><h3>Day ${d.day} · ${esc(d.phase)}</h3><p class="muted">Fruit: ${esc(d.fruit_of_the_day)} · ${esc(d.nutrient_focus)}</p><ul>${d.meals.map(m=>'<li><b>'+esc(m.name)+'</b>: '+esc(m.items[0])+' ('+m.calories+' kcal) '+(m.dish?'<button type="button" class="mini" data-plan-action="swap" data-day="'+(d.day-1)+'" data-slot="'+esc(m.slot||'')+'">🔀 Swap</button><button type="button" class="mini" data-plan-action="dislike" data-dish="'+esc(m.dish.name)+'">👎 Never show</button>':'')+'</li>').join('')}</ul></div>`).join('')}
  <h2>Nutrients from food</h2>${(p.nutrient_guide||[]).map(n=>`<p><b>${esc(n.name)}</b> · ${esc(n.rda_women)} — ${esc(n.indian_food_sources.join(', '))}</p>`).join('')}
  <h2>Today's meals</h2>
+ <div class="rebuild-row"><button type="button" data-plan-action="rebuild">🔀 Rebuild / shuffle plan</button><span class="muted">Different meals, same calories &amp; protein${p.variant?' · shuffle #'+p.variant:''}.</span></div>
+ ${disliked.length?'<p class="muted">🚫 Never showing: '+disliked.map(esc).join(', ')+' <button type="button" class="mini" data-plan-action="clear-dislikes">Clear all</button></p>':''}
  ${p.meals.map(m=>`<div class="meal"><h3>${esc(m.name)} — ${m.calories} kcal · ${m.protein_g}g protein</h3>
    <ul>${m.items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul>${m.dish?'<p class="muted">👩‍🍳 '+esc(m.dish.name)+' · '+esc(m.dish.native)+' — '+esc(m.dish.how)+'. Gives you: '+esc(m.dish.nutrients)+'.</p>':''}<p class="muted">${esc(m.why)}</p>
    ${m.portion_guide?'<p class="muted">🍽️ '+esc(m.portion_guide)+'</p>':''}
-   ${m.cycle_note?'<p class="muted">🌸 '+esc(m.cycle_note)+'</p>':''}</div>`).join('')}
+   ${m.cycle_note?'<p class="muted">🌸 '+esc(m.cycle_note)+'</p>':''}
+   ${m.dish?'<button type="button" class="mini" data-plan-action="swap" data-day="0" data-slot="'+esc(m.slot||'')+'">🔀 Swap this meal</button><button type="button" class="mini" data-plan-action="dislike" data-dish="'+esc(m.dish.name)+'">👎 Don\'t like — never show</button>':''}</div>`).join('')}
  <h2>Indian reference values (ICMR-NIN)</h2>
  <p class="muted">BMI ${p.current_bmi} — ${esc(p.bmi_category_india)}. Iron RDA ${p.india_context.iron_rda_mg}mg · calcium ${p.india_context.calcium_rda_mg}mg · salt ≤${p.india_context.salt_max_g}g · added sugar ≤${p.india_context.added_sugar_max_g}g · cooking oil ~${p.india_context.oil_guide_g}g today.</p>
  <p class="muted">${esc(p.india_context.population_note)}</p>

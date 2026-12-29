@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.1 — 2026-12-29
+- Rebuild/shuffle plan: dish selection was deterministic (same inputs -> same meals, by cycle-day rotation), so rebuilding served the identical plan. New 🔀 Rebuild / shuffle button — and tapping Build again with unchanged details — now rotates every meal slot to different dishes at exactly the same calories/protein (engine `variant` counter, JS + Go API).
+- Per-meal actions on today's meals and every 7-day chart meal: 🔀 Swap this meal (prefers a dish not used that week; exchanges with another day when the pool is exactly 7, so the week stays repeat-free) and 👎 Don't like — never show (remembered in localStorage on-device only, removed from all future pools, undo/clear chips in the plan).
+- Go API: `variant`, `disliked_dishes`, `meal_swaps` ("dayIndex:slot" -> count) inputs, echoed in the plan; meals gain `slot`. Service-worker cache v8.
+
 ## v0.5.0 — 2026-12-29
 - Fun, decluttered frontend: four tabs — 🌸 Today / 📅 7-day plan / 🍛 Explore / 💧 Track (hash-routed, bottom tab bar on mobile, sticky pill tabs on desktop) instead of one long scroll. Today's plan, the 7-day chart and the reference material no longer pile onto a single page.
 - Today shows headline numbers first: cycle progress bar (day x of y + phase), nourishing/treat split bar, macro cards, meal cards with exact quantity up front and why/nutrients/portions/cycle note collapsed under "Why this meal?". 7-day chart is day cards (today highlighted) with per-meal quantity/nutrients on tap; Explore collapses region foods, nutrient catalogue, ICMR-NIN reference, PCOD guidance and anti-hunger guards into expandable sections. Empty states guide you to build a plan; print/PDF still shows everything.

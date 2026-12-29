@@ -79,7 +79,8 @@ for (const marker of ['id="week-out"', 'id="explore-out"', "cycle-progress",
   "mealCard", "data-goto=\"week\"", "data-goto=\"explore\"",
   "Pick your treat", "Your 7-day chart", "Focus this phase",
   "Nutrients from food", "Indian reference values", "Stay full, not hungry",
-  "Everything from your region"])
+  "Everything from your region", "Rebuild / shuffle plan", "Swap this meal",
+  "Don't like — never show", "cf-disliked-dishes", "data-plan-action", "keepTab"])
   assert(app.includes(marker) || html.includes(marker), `render missing ${marker}`);
 // Engine parity inputs untouched by the redesign.
 const { buildPlan } = require("./app.js");
@@ -90,4 +91,4 @@ const p = buildPlan({ age: 28, heightCm: 162, currentKg: 68, goalKg: 60,
 assert.deepStrictEqual([p.targetCalories, p.nourishingCalories, p.treatCalories], [1510, 1280, 230]);
 assert.strictEqual(p.cycleDay, 24); assert.strictEqual(p.cycleLength, 28);
 
-console.log("ui.test.js OK — 4 tabs, all 44 old feature ids preserved, render split, parity 1510=1280+230");
+console.log("ui.test.js OK — 4 tabs, all 44 old feature ids preserved, rebuild/swap/dislike controls, parity 1510=1280+230");

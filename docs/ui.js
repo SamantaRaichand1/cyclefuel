@@ -36,7 +36,10 @@
     });
     addEventListener("hashchange", () => activate(fromHash(location.hash)));
     // A fresh plan always lands on Today, even if built from another tab.
-    document.addEventListener("cf-plan", () => activate("today"));
+    // Rebuild/swap/dislike re-renders keep the current tab (keepTab).
+    document.addEventListener("cf-plan", (e) => {
+      if (!(e.detail && e.detail.keepTab)) activate("today");
+    });
     activate(fromHash(location.hash));
   }
   const api = { TABS, activate, fromHash };

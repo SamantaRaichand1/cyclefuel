@@ -88,6 +88,13 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600;padding:
 .day h3{margin:0 0 4px}
 .day ul{margin:8px 0;padding-inline-start:18px;line-height:1.55}
 .goto-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rebuild-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.rebuild-row .muted{flex:1;min-width:220px;font-size:14px}
+.meal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.mini{padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+button.mini:hover{border-color:var(--accent)}
+button.mini.dislike{background:#fff}
+.chip-x{border:0;background:none;color:var(--accent);font-weight:800;cursor:pointer;padding:0 2px}
 footer{max-width:980px;margin:auto;padding:0 16px 110px;color:var(--muted);font-size:13px;line-height:1.6}
 #install{display:none;margin:14px auto 0;max-width:948px;padding:0 16px}
 #install .card{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0}
@@ -103,7 +110,7 @@ footer{max-width:980px;margin:auto;padding:0 16px 110px;color:var(--muted);font-
   main{padding-bottom:24px}
   .card{padding:16px}
 }
-@media print{.topbar,.tabs,#install,form,footer,.hero-chips{display:none!important}.panel[hidden]{display:block}main{padding:0}body{background:#fff}.card{box-shadow:none}}
+@media print{.topbar,.tabs,#install,form,footer,.hero-chips,.rebuild-row,.meal-actions{display:none!important}.panel[hidden]{display:block}main{padding:0}body{background:#fff}.card{box-shadow:none}}
 </style></head><body>
 <div class="topbar"><div class="topbar-in">
 <div class="logo">Cycle<span>Fuel</span> 🌸</div>
@@ -143,7 +150,7 @@ footer{max-width:980px;margin:auto;padding:0 16px 110px;color:var(--muted);font-
 <label data-en="Budget per day (₹, optional)">Budget per day (₹, optional)</label><input id="budget" type="number" min="0" placeholder="e.g. 200">
 <label>Cravings (comma separated, optional)</label><input name="cravings" placeholder="chocolate, samosa">
 <button class="cta" id="btn" data-en="Build my plan">Build my plan ✨</button>
-<p class="muted" style="font-size:13px">Free, no account. Your plan is calculated entirely in your browser — nothing you enter is sent or stored anywhere.</p>
+<p class="muted" style="font-size:13px">Free, no account. Your plan is calculated entirely in your browser — nothing you enter is sent anywhere. Only dishes you 👎 (and your tracker) are remembered, on this device only.</p>
 </form></section>
 <div class="stack">
 <div class="err" id="err"></div>

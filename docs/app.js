@@ -212,20 +212,73 @@ function validate(inp){
   bad(bmi < 18.5, "Goal weight implies a BMI of " + bmi.toFixed(1) + ", below the healthy range (18.5+); please choose a higher goal or talk to a clinician.");
 }
 const MEAL_NUTRIENTS = {Breakfast:["protein","complex carbs","fibre","B1/B3 niacin","vitamin C fruit"],Lunch:["protein","carbs","iron+folate","vitamin A beta-carotene","vitamin C lemon/salad","potassium"],"Planned snack":["protein/fibre","magnesium","vitamin C fruit","healthy fats"],Dinner:["protein","complex carbs","calcium","omega-3 if flaxseed/fish","vitamin K greens"]};
-function dishPool(region, slot, diet){
+function dishPool(region, slot, diet, dislikedDishes){
   const lib = (typeof CF_DISHES!=="undefined" && CF_DISHES[region.id]) ? CF_DISHES[region.id][slot] : null;
   if(!lib) return null;
+  const disliked = new Set((dislikedDishes || []).map(x => String(x).trim().toLowerCase()).filter(Boolean));
   const ok = d => diet==="non_vegetarian" ? true
     : diet==="eggetarian" ? !d.tags.includes("n")
     : diet==="vegan" ? (d.tags.includes("v") && !/[Den]/.test(d.tags))
     : !/[en]/.test(d.tags); // vegetarian
-  const pool = lib.filter(ok);
-  return pool.length ? pool : lib;
+  const dietPool = lib.filter(ok);
+  const pool = dietPool.filter(d => !disliked.has(d.name.toLowerCase()));
+  // Never silently re-serve a remembered dislike. Only if the user has
+  // disliked every diet-appropriate dish do we fall back to the diet pool,
+  // because a plan still has to contain a meal.
+  return pool.length ? pool : (dietPool.length ? dietPool : lib);
 }
-function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offset, phaseOverride){
+const MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
+/* Dish assignments for the whole week.
+ *
+ * Why clicking Build used to give the same result: selection was purely
+ * deterministic — pool[(cycleDay - 1 + dayOffset) % pool.length] — so the
+ * same inputs always landed on the same dishes. `variant` is the explicit
+ * rebuild/shuffle counter: each rebuild rotates every slot by a different
+ * step, so every meal changes while calories/protein (computed before dish
+ * selection) stay identical. `mealSwaps` ("dayIndex:slot" -> count) swaps
+ * one meal: it prefers a dish not already used that week; when the pool is
+ * exactly the 7 dishes in the chart it exchanges with another day instead,
+ * preserving the no-repeat week. Disliked dishes are removed from pools. */
+function dishAssignments(inp, region){
+  const variant = Math.max(0, Math.floor(+inp.variant || 0));
+  const swaps = inp.mealSwaps || {};
+  const step = {breakfast:1, lunch:2, snack:3, dinner:4};
+  const byDay = Array.from({length:7}, () => ({}));
+  for (const slot of MEAL_SLOTS){
+    const pool = dishPool(region, slot, inp.diet, inp.dislikedDishes);
+    if (!pool || !pool.length) continue;
+    const idx = Array.from({length:7}, (_, day) =>
+      ((inp.cycleDay - 1 + day + variant * step[slot]) % pool.length + pool.length) % pool.length);
+    for (let day = 0; day < 7; day++){
+      const count = Math.max(0, Math.floor(+swaps[day + ":" + slot] || 0));
+      if (!count || pool.length < 2) continue;
+      const used = new Set(idx);
+      const unused = [];
+      for (let k = 1; k < pool.length; k++){
+        const cand = (idx[day] + k) % pool.length;
+        if (!used.has(cand)) unused.push(cand);
+      }
+      if (count <= unused.length){
+        idx[day] = unused[count - 1];
+      } else {
+        // Ran out of unused dishes (or pool is exactly the week's 7):
+        // exchange with another day so the week stays repeat-free and
+        // every extra swap still changes this meal.
+        const other = (day + count - unused.length) % 7;
+        if (other !== day) [idx[day], idx[other]] = [idx[other], idx[day]];
+      }
+    }
+    idx.forEach((poolIdx, day) => { byDay[day][slot] = pool[poolIdx]; });
+  }
+  return byDay;
+}
+function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offset, phaseOverride, assigned){
   // Rotate through >=7 authentic regional dishes per slot: a 7-day chart
-  // never repeats a dish within a slot (offset = day index).
-  const pickDish = slot => { const pool=dishPool(region,slot,inp.diet);
+  // never repeats a dish within a slot (offset = day index). `assigned`
+  // carries rebuild/swap/dislike-aware picks from dishAssignments().
+  const pickDish = slot => {
+    if (assigned && assigned[slot]) return assigned[slot];
+    const pool=dishPool(region,slot,inp.diet,inp.dislikedDishes);
     return pool ? pool[(cycleDay - 1 + offset) % pool.length] : null; };
   const pickOld = opts => opts[(cycleDay - 1 + offset) % opts.length];
   const prot = region.protein[inp.diet];
@@ -239,7 +292,7 @@ function mealsFor(inp, region, goal, nourishing, protein, carbs, cycleDay, offse
     const items = dish
       ? [dish.name+" ("+dish.native+") — "+dish.ingredients, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]).concat(swap?[swap]:[])
       : [dishName, "⚖️ Quantity ("+goal+"): "+portion.quantity, "Protein: "+prot].concat(portion.label?[portion.label]:[]).concat(portion.swap?[portion.swap]:[]).concat(extra?[extra]:[]);
-    return {name, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100),
+    return {name, slot, calories: Math.round(nourishing*share/10)*10, proteinG: Math.floor(protein*protShare/100),
       carbsG: Math.floor(carbs*protShare/100),
       nutrients: dish ? dish.nutrients.split(", ").concat(MEAL_NUTRIENTS[name]||[]) : (MEAL_NUTRIENTS[name]||[]),
       dish, items, why, quantity: portion.quantity, healthLabel: portion.label, healthierSwap: portion.swap, portionGuide: portionGuide(goal), cycleNote: note};
@@ -295,10 +348,14 @@ function buildPlan(inp){
   if (goal === "gain" && bmi >= 23) warnings.push("You chose a higher goal weight while already above the Indian healthy BMI range. This plan follows your goal, but consider discussing muscle-focused gain with a clinician or dietitian.");
 
   const nourishing = targetInt - treat;
-  const meals = mealsFor(inp, region, goal, nourishing, protein, carbs, inp.cycleDay, 0);
+  const variant = Math.max(0, Math.floor(+inp.variant || 0));
+  const dislikedDishes = [...new Set((inp.dislikedDishes || []).map(x => String(x).trim()).filter(Boolean))];
+  const mealSwaps = inp.mealSwaps || {};
+  const assignments = dishAssignments({...inp, variant, dislikedDishes, mealSwaps}, region);
   const FOCUS = {menstrual:["Iron+vitamin C dal/saag+lemon","Omega-3+magnesium flaxseed/banana","Vitamin A carrot/pumpkin/greens","B12+protein curd/egg/soya","Folate greens+pulses","Calcium ragi/curd/til","Vitamin C guava/citrus+iron"],follicular:["Protein+fermented curd/idli","Fibre sprouts+fruit","Vitamin A greens+carrot","Omega-3 flaxseed","Niacin B3 peanuts+grains","Iron+lemon dal","Calcium curd/ragi"],ovulation:["Antioxidant fruit","Greens+vitamin C","Omega-3 fish/flaxseed","Folate pulses+greens","Vitamin E nuts/seeds","Potassium banana/coconut water","Protein every meal"],luteal:["Magnesium banana+nuts","Calcium curd/soya","Complex carbs millets","B6 chickpeas+banana","Omega-3 flaxseed/walnuts","Iron+vitamin C","Planned treat+protein dinner"]};
   const weekPlan = Array.from({length:7},(_,i)=>{ const cd=(inp.cycleDay-1+i)%inp.cycleLength+1; const ph=phaseFor(cd,inp.cycleLength);
-    return {day:i+1,cycleDay:cd,phase:ph,meals:mealsFor(inp,region,goal,nourishing,protein,carbs,inp.cycleDay,i,ph),fruit:(region.fruits||[])[i%(region.fruits||[1]).length]||"",nutrientFocus:FOCUS[ph][i%7]}; });
+    return {day:i+1,cycleDay:cd,phase:ph,meals:mealsFor(inp,region,goal,nourishing,protein,carbs,inp.cycleDay,i,ph,assignments[i]),fruit:(region.fruits||[])[i%(region.fruits||[1]).length]||"",nutrientFocus:FOCUS[ph][i%7]}; });
+  const meals = weekPlan[0].meals; // today == day 1 of the chart, swaps included
   const catalogue = region.treats.concat(TREATS);
   const matched = [], rest = [];
   for (const t of catalogue){
@@ -313,7 +370,8 @@ function buildPlan(inp){
     treatCalories: treat, treatSharePct: Math.round(guide.treatShare * 100),
     macros: {proteinG: protein, carbsG: carbs, fatG: fat, fibreG: fibre},
     weeklyChangeKg: Math.round(weekly * 100) / 100, weeksToGoal: weeks,
-    meals, treatOptions: matched.concat(rest).slice(0, 6),
+    meals, variant, dislikedDishes, mealSwaps,
+    treatOptions: matched.concat(rest).slice(0, 6),
     goal, state: stateName, region: region.name, staples: region.staples, ironFoods: region.ironFoods, regionFoods: region, weekPlan, nutrients: NUTRIENTS, pcosGuide: inp.pcos ? PCOS : null,
     currentBmi: Math.round(bmi * 10) / 10, bmiCategory: bmiCat,
     india: {
@@ -335,7 +393,7 @@ function buildPlan(inp){
   };
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA, dishPool, cfPortion};
+if (typeof module !== "undefined" && module.exports) module.exports = {buildPlan, phaseFor, DATA, dishPool, dishAssignments, cfPortion};
 
 if (typeof document !== "undefined"){
   const f = document.getElementById("f"), out = document.getElementById("out"),
@@ -348,24 +406,71 @@ if (typeof document !== "undefined"){
     `<div class="meal"><h3>${esc(r.name)}</h3><p class="muted">${esc(r.states.join(", "))}</p>
      <p>${r.staples.map(s => '<span class="chip">' + esc(s) + "</span>").join("")}</p>
      <p class="muted">Local iron foods: ${esc(r.ironFoods.join(", "))}</p></div>`).join("");
+  /* Rebuild / swap / dislike state. Dislikes are remembered on this device
+     only (localStorage) and removed from every future plan's dish pools. */
+  const loadDislikes = () => { try { const v = JSON.parse(localStorage.getItem("cf-disliked-dishes") || "[]");
+    return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
+  let dislikedDishes = loadDislikes();
+  let lastInput = null, lastSignature = "", planVariant = 0, mealSwaps = {};
+  const saveDislikes = () => { try { localStorage.setItem("cf-disliked-dishes", JSON.stringify(dislikedDishes)); } catch (e) {} };
+  function rebuildPlan(scroll){
+    if (!lastInput) return;
+    try { render(buildPlan({...lastInput, variant: planVariant, mealSwaps, dislikedDishes}), scroll); }
+    catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
+  }
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest("[data-plan-action]");
+    if (!el || !lastInput) return;
+    const action = el.dataset.planAction, day = +el.dataset.day || 0, slot = el.dataset.slot || "";
+    if (action === "rebuild"){ planVariant++; mealSwaps = {}; }
+    else if (action === "swap"){ const k = day + ":" + slot; mealSwaps[k] = (mealSwaps[k] || 0) + 1; }
+    else if (action === "dislike"){
+      const dish = el.dataset.dish || "";
+      if (dish && !dislikedDishes.some(x => x.toLowerCase() === dish.toLowerCase())){
+        dislikedDishes.push(dish); saveDislikes();
+      }
+      mealSwaps = {};
+    } else if (action === "undislike"){
+      const dish = (el.dataset.dish || "").toLowerCase();
+      dislikedDishes = dislikedDishes.filter(x => x.toLowerCase() !== dish); saveDislikes(); mealSwaps = {};
+    } else if (action === "clear-dislikes"){ dislikedDishes = []; saveDislikes(); mealSwaps = {}; }
+    else return;
+    rebuildPlan(false);
+  });
   f.addEventListener("submit", e => {
     e.preventDefault(); err.style.display = "none"; btn.disabled = true; btn.textContent = "Planning…";
     const d = new FormData(f);
     try {
-      const p = buildPlan({
+      const input = {
         age: +d.get("age"), heightCm: +d.get("height_cm"),
         currentKg: +d.get("current_weight_kg"), goalKg: +d.get("goal_weight_kg"),
         activity: d.get("activity"), cycleDay: +d.get("cycle_day"),
         cycleLength: +d.get("cycle_length"), diet: d.get("diet"), state: d.get("state"),
         waistCm: +d.get("waist_cm") || 0,
         pcos: !!d.get("pcos"), cravings: d.get("cravings").split(",").map(s => s.trim()).filter(Boolean)
-      });
-      render(p);
+      };
+      const signature = JSON.stringify(input);
+      if (signature === lastSignature){
+        // Same details again = "I don't like these meals": shuffle instead of
+        // deterministically serving the identical plan (the old behaviour).
+        planVariant++; mealSwaps = {};
+      } else { planVariant = 0; mealSwaps = {}; }
+      lastInput = input; lastSignature = signature;
+      rebuildPlan(true);
     } catch (ex) { err.textContent = ex.message; err.style.display = "block"; }
-    btn.disabled = false; btn.textContent = "Build my plan";
+    btn.disabled = false; btn.textContent = "Build my plan ✨";
   });
-  const MEAL_ICON = {Breakfast:"🌅", Lunch:"🍛", Snack:"🍎", Dinner:"🌙"};
-  const mealCard = (m, goal) => `<div class="meal"><h3><span>${MEAL_ICON[m.name]||"🍽️"} ${esc(m.name)}</span><span class="kcal">${m.calories} kcal · ${m.proteinG}g protein</span></h3>
+  const MEAL_ICON = {Breakfast:"🌅", Lunch:"🍛", Snack:"🍎", "Planned snack":"🍎", Dinner:"🌙"};
+  const mealActions = (m, day) => m.dish ? `<div class="meal-actions">
+      <button type="button" class="mini" data-plan-action="swap" data-day="${day}" data-slot="${esc(m.slot||"")}">🔀 Swap this meal</button>
+      <button type="button" class="mini dislike" data-plan-action="dislike" data-day="${day}" data-slot="${esc(m.slot||"")}" data-dish="${esc(m.dish.name)}">👎 Don't like — never show</button></div>` : "";
+  const rebuildRow = p => `<div class="rebuild-row">
+      <button type="button" class="secondary" data-plan-action="rebuild" style="margin:0">🔀 Rebuild / shuffle plan</button>
+      <span class="muted">Different meals, same ${p.targetCalories} kcal &amp; ${p.macros.proteinG}g protein${p.variant ? " · shuffle #" + p.variant : ""}. Don't like a dish? Tap 👎 on it — remembered on this device.</span></div>
+    ${p.dislikedDishes && p.dislikedDishes.length ? `<p class="muted">🚫 Never showing: ${p.dislikedDishes.map(dish =>
+      `<span class="chip">${esc(dish)} <button type="button" class="chip-x" data-plan-action="undislike" data-dish="${esc(dish)}" aria-label="Show ${esc(dish)} again">✕</button></span>`).join("")}
+      <button type="button" class="mini" data-plan-action="clear-dislikes">Clear all</button></p>` : ""}`;
+  const mealCard = (m, goal, day) => `<div class="meal"><h3><span>${MEAL_ICON[m.name]||"🍽️"} ${esc(m.name)}</span><span class="kcal">${m.calories} kcal · ${m.proteinG}g protein</span></h3>
       <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
       ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}
       <div class="qty"><b>⚖️ Quantity (${esc(goal)}):</b> ${esc(m.quantity||"")}</div>
@@ -373,8 +478,8 @@ if (typeof document !== "undefined"){
       <details class="more"><summary>Why this meal? nutrients · portions · cycle</summary>
       <p class="muted">${esc(m.why)}</p>
       <p class="muted">🧬 ${esc((m.nutrients||[]).join(" · "))} · ${m.carbsG}g carbs</p>
-      <p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></details></div>`;
-  function render(p){
+      <p class="muted">🍽️ ${esc(m.portionGuide)}</p><p class="muted">🌸 ${esc(m.cycleNote)}</p></details>${mealActions(m, day || 0)}</div>`;
+  function render(p, scroll){
     const g = p.guide;
     const pace = p.weeklyChangeKg === 0 ? "maintenance" :
       (p.weeklyChangeKg < 0 ? "losing ~" + Math.abs(p.weeklyChangeKg) + " kg/week" : "gaining ~" + p.weeklyChangeKg + " kg/week");
@@ -396,7 +501,8 @@ if (typeof document !== "undefined"){
     <div class="note">💬 ${esc(p.coachNote)}</div>
     ${p.warnings.map(w => '<div class="warn">⚠️ ' + esc(w) + "</div>").join("")}
     <h2 style="margin-top:22px">Today's meals 🍽️</h2>
-    ${p.meals.map(m => mealCard(m, p.goal)).join("")}
+    ${rebuildRow(p)}
+    ${p.meals.map(m => mealCard(m, p.goal, 0)).join("")}
     <h2 style="margin-top:22px">Pick your treat 🍫 <span class="muted" style="font-size:15px">fits ${p.treatCalories} kcal</span></h2>
     ${p.treatOptions.length ? p.treatOptions.map(t => `<div class="treat"><span>${esc(t.name)} — ${esc(t.portion)}</span><b>${t.calories} kcal</b></div>`).join("") : '<p class="muted">Any small treat you love, within the allowance above.</p>'}
     <div class="goto-row"><button class="secondary" data-goto="week">See my 7-day chart 📅</button>
@@ -405,7 +511,8 @@ if (typeof document !== "undefined"){
     const weekEl = document.getElementById("week-out");
     if (weekEl) weekEl.innerHTML = `
     <h2>Your 7-day chart 📅 <span class="muted" style="font-size:15px">${esc(p.region)} · no dish repeats</span></h2>
-    <p class="muted">Same calories every day (${p.targetCalories} kcal = ${p.nourishingCalories} nourishing + ${p.treatCalories} treats). Tap a meal for exact quantity &amp; nutrients.</p>
+    <p class="muted">Same calories every day (${p.targetCalories} kcal = ${p.nourishingCalories} nourishing + ${p.treatCalories} treats). Tap a meal for exact quantity &amp; nutrients — swap or 👎 any meal you don't like.</p>
+    ${rebuildRow(p)}
     <div class="week-grid">
     ${p.weekPlan.map(d=>`<div class="day${d.day===1?" today-day":""}"><h3>${d.day===1?"🌸 Today":"Day "+d.day} <span class="muted" style="font-size:14px">· cycle day ${d.cycleDay} · ${esc(d.phase)}</span></h3>
       <p class="muted" style="margin:4px 0">🍎 Fruit: ${esc(d.fruit)} · 🎯 ${esc(d.nutrientFocus)}</p>
@@ -413,7 +520,7 @@ if (typeof document !== "undefined"){
         ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)} · gives: ${esc(m.dish.nutrients)}</p>`:""}
         <div class="qty"><b>⚖️ Quantity:</b> ${esc(m.quantity||"")}</div>
         ${m.healthLabel?`<p class="muted">${esc(m.healthLabel)} ${esc(m.healthierSwap||"")}</p>`:""}
-        <p class="muted">${m.proteinG}g protein · ${m.carbsG}g carbs · ${esc(m.nutrients.join(" · "))}</p></details>`).join("")}
+        <p class="muted">${m.proteinG}g protein · ${m.carbsG}g carbs · ${esc(m.nutrients.join(" · "))}</p>${mealActions(m, d.day - 1)}</details>`).join("")}
       </div>`).join("")}
     </div>`;
     /* ---- EXPLORE: phase focus, region, nutrients, reference, PCOD ---- */
@@ -433,8 +540,10 @@ if (typeof document !== "undefined"){
     <p class="muted">${esc(p.india.populationNote)}</p><p class="muted">${esc(p.india.cerealPulse)}</p></details>
     ${p.pcosGuide?`<details class="more" open><summary>🌸 ${esc(p.pcosGuide.headline)}</summary><p><b>Plate:</b> ${p.pcosGuide.plate.map(esc).join(" · ")}</p><p><b>Favour:</b> ${p.pcosGuide.favour.map(esc).join(" · ")}</p><p><b>Limit, not ban:</b> ${p.pcosGuide.limit.map(esc).join(" · ")}</p><p><b>Swaps:</b> ${p.pcosGuide.swaps.map(esc).join(" · ")}</p><p class="muted">🏃 ${esc(p.pcosGuide.movement)}</p><p class="muted">${p.pcosGuide.myths.map(esc).join(" ")}</p><div class="warn">${esc(p.pcosGuide.note)}</div></details>`:""}
     <details class="more"><summary>😋 Stay full, not hungry</summary><ul>${p.hungerGuards.map(h => "<li>" + esc(h) + "</li>").join("")}</ul></details>`;
-    document.getElementById("disc").textContent = p.disclaimer; document.dispatchEvent(new CustomEvent("cf-plan",{detail:p}));
-    out.scrollIntoView({behavior: "smooth", block: "start"});
+    document.getElementById("disc").textContent = p.disclaimer;
+    p.keepTab = scroll === false; // rebuild/swap/dislike must not yank user off 7-day tab
+    document.dispatchEvent(new CustomEvent("cf-plan",{detail:p}));
+    if (scroll !== false) out.scrollIntoView({behavior: "smooth", block: "start"});
   }
 
 }
