@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.2 — 2026-12-30
+- "Millets, honestly" Explore card (daily research Day 1): IFCT 2017 raw table for ragi/bajra/jowar/samai/kodo with regional names + home dishes (ragi mudde, bajra khichdi, jowar bhakri, samai pongal), 30g/40g dry-flour portions (40g ragi ≈128 kcal, 146mg calcium), cooked equivalents (~119 kcal/100g cooked; 150g cooked ≈50–60g dry — raw ≠ cooked), ICMR-NIN 2024 My Plate refinements (vegetables 400g = 100g greens + 250g other + 50g roots; millets 30–40% of cereals raw; cereal:pulse 3:1; oil 20g sedentary women / 27g at 2,000 kcal; 200ml katori note). Go mirror + tests both sides; service-worker cache v12.
+
 ## v0.5.1 — 2026-12-29
 - Rebuild/shuffle plan: dish selection was deterministic (same inputs -> same meals, by cycle-day rotation), so rebuilding served the identical plan. New 🔀 Rebuild / shuffle button — and tapping Build again with unchanged details — now rotates every meal slot to different dishes at exactly the same calories/protein (engine `variant` counter, JS + Go API).
 - Per-meal actions on today's meals and every 7-day chart meal: 🔀 Swap this meal (prefers a dish not used that week; exchanges with another day when the pool is exactly 7, so the week stays repeat-free) and 👎 Don't like — never show (remembered in localStorage on-device only, removed from all future pools, undo/clear chips in the plan).
