@@ -52,3 +52,15 @@ Rules in CycleFuel:
   https://usesatis.com/guides/raw-vs-cooked-weight/ and
   https://www.renzy.app/en/cooked-to-raw-calculator ; ICMR-NIN My Plate
   raw weights via Dietary Guidelines 2024 summaries. Home water/oil varies.
+
+## Daily research ledger
+- **2026-12-30 (Day 1)** — ICMR-NIN Dietary Guidelines 2024 detail
+  (vegetables 400g = 100g greens + 250g other + 50g roots/tubers; millets
+  30–40% of cereals raw; ≥half cereals whole grain; cereal:pulse 3:1 raw;
+  oil 20g/day sedentary women, 27g at 2,000 kcal, ghee 1–2 tsp; guideline
+  menus use a 200ml katori), IFCT 2017 millets raw/100g (ragi 321 kcal/
+  364mg calcium, bajra 348/6.42mg iron, jowar 334, samai 346, kodo 332;
+  cooked millet ~119 kcal/100g cooked — raw ≠ cooked), RDA/EAR 2020 women
+  (iron RDA 29mg/EAR 15, calcium 1000/800). Shipped as "Millets, honestly"
+  Explore card (docs/millets.js + Go mirror). Sources: public summaries of
+  NIN guidelines/IFCT/RDA cited in the card; books never copied.

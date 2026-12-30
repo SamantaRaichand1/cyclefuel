@@ -194,6 +194,8 @@ footer{max-width:980px;margin:auto;padding:0 16px 110px;color:var(--muted);font-
 <div><label>Model</label><input id="plate-ai-model" placeholder="gpt-4o-mini"></div></div>
 <button id="plate-ai" type="button" class="secondary">✨ AI, spot my plate</button></details>
 <p class="muted" style="font-size:13px">⚠️ Approximation only: home portions, oil/ghee and restaurant recipes vary a lot, so treat the range (±25%) as the honest answer, not the single number. Not medical advice; if tracking starts to feel stressful, stop tracking and use the plate method instead. 🌸</p></section>
+<section class="card" id="millets-card"><h2>🌾 Millets, honestly</h2>
+<div id="millets-out"><p class="muted">Ragi, bajra, jowar, samai, kodo — IFCT 2017 raw values, 30g/40g flour portions, cooked equivalents (raw ≠ cooked), ICMR-NIN My Plate refinements.</p></div></section>
 <section class="card" id="experts-card"><h2>🇮🇳 Learn from Indian experts</h2>
 <p class="muted">CycleFuel reads public articles, lectures and government/research PDFs from 15 Indian experts — paraphrased, cited, never copied from books. Guidelines/research first; practitioner tips labelled.</p>
 <details><summary><b>What we learned so far</b></summary><ul>
@@ -240,6 +242,7 @@ footer{max-width:980px;margin:auto;padding:0 16px 110px;color:var(--muted);font-
 <script src="features.js"></script>
 <script src="photo.js"></script>
 <script src="library.js"></script>
+<script src="millets.js"></script>
 <script src="ui.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
