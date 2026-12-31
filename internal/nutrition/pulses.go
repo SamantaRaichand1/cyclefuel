@@ -59,3 +59,59 @@ func PulsePortion(p Pulse, dryGrams float64) (kcal, calciumMg, folateUg int, pro
 		math.Round(p.Protein100*f*10) / 10, math.Round(p.Fibre100*f*10) / 10,
 		math.Round(p.Iron100Mg*f*10) / 10
 }
+
+// 7-day dal rotation planner (approved idea, 2026-12-31): folate stars
+// (rajma/chana) alternate with iron leaders (kulthi/matki/masoor) and
+// gentle split dals (moong/toor). Two servings a day, portion in DRY
+// grams. Mirrors CF_DAL_ROTATION in docs/pulses.js.
+type DalRotationDay struct {
+	LunchPulse  string `json:"lunch_pulse"`
+	LunchDish   string `json:"lunch_dish"`
+	DinnerPulse string `json:"dinner_pulse"`
+	DinnerDish  string `json:"dinner_dish"`
+	Focus       string `json:"focus"`
+	Prep        string `json:"prep"`
+	VitaminC    string `json:"vitamin_c"`
+}
+
+var DalRotationPlan = []DalRotationDay{
+	{"Rajma (red)", "Rajma-chawal + lemon-onion salad", "Moong dal (split)", "Moong dal + roti, ghee tadka",
+		"Folate star, gentle evening", "Soak rajma overnight; pressure-cook fully soft", "lemon on the salad"},
+	{"Horse gram (kulthi)", "Hurali saaru (Karnataka) + ragi mudde / rice", "Toor / arhar dal", "Sambar + rice, drumstick & vegetables",
+		"Iron + calcium leader day", "Soak kulthi overnight, discard soak water", "tomato in the sambar + guava after"},
+	{"Chana dal", "Cholar dal (Bengal) / chana dal usal + roti", "Moth / matki", "Sprouted matki usal + bhakri",
+		"Folate + fibre, sprouted iron", "Start matki sprouting 1–2 days ahead", "lemon + coriander-green-chilli chutney"},
+	{"Masoor dal", "Masoor dal tadka + jeera rice", "Soya bean (whole)", "Soya curry + roti (portion by dry grams)",
+		"Split-dal iron + protein outlier", "Soak soya overnight; masoor needs no soak", "amla chutney or orange with the meal"},
+	{"Moong dal (split)", "Pesarattu (Andhra) / moong dal + rice", "Chana dal", "Chana dal + methi roti",
+		"Light lunch, folate evening", "No soak for split moong; chana dal 1 hour if time", "ginger-lemon in the pesarattu batter plate"},
+	{"Moth / matki", "Misal (Maharashtra) — sprouted matki, farsan on top is the treat part", "Rajma (red)", "Rajma + rice, weekend style",
+		"Sprout day + folate again", "Sprout matki ahead; soak rajma overnight", "lemon wedge on misal + onion-tomato"},
+	{"Horse gram (kulthi)", "Kollu rasam (Tamil Nadu) + rice", "Masoor dal", "Masoor dal + roti, garlic tadka",
+		"Iron leaders close the week", "Soak kulthi overnight; rasam is thin — count dry grams", "tamarind-tomato rasam + pineapple/guava"},
+}
+
+// DalRotationWeekTotals returns per-day averages from dal alone at the
+// given dry grams per serving (two servings/day), plus the week's dry
+// shopping grams per pulse. Folate is a lower bound: IFCT folate is
+// missing for kulthi/matki/soya.
+func DalRotationWeekTotals(dryPerServing float64) (avgProtein, avgIronMg float64, avgFolateKnownUg int, shoppingDryG map[string]float64) {
+	byName := map[string]Pulse{}
+	for _, p := range Pulses {
+		byName[p.Name] = p
+	}
+	shoppingDryG = map[string]float64{}
+	var protein, iron float64
+	var folate int
+	for _, d := range DalRotationPlan {
+		for _, name := range []string{d.LunchPulse, d.DinnerPulse} {
+			_, _, f, pr, _, ir := PulsePortion(byName[name], dryPerServing)
+			protein += pr
+			iron += ir
+			folate += f
+			shoppingDryG[name] += dryPerServing
+		}
+	}
+	return math.Round(protein/7*10) / 10, math.Round(iron/7*10) / 10,
+		int(math.Round(float64(folate) / 7)), shoppingDryG
+}

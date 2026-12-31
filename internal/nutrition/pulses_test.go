@@ -40,3 +40,36 @@ func TestPulses(t *testing.T) {
 		t.Error("My Plate / iron constants wrong")
 	}
 }
+
+// Dal rotation planner: 7 days, all 8 pulses, week totals at 30g dry.
+func TestDalRotation(t *testing.T) {
+	if len(DalRotationPlan) != 7 {
+		t.Fatalf("want 7 rotation days, got %d", len(DalRotationPlan))
+	}
+	used := map[string]bool{}
+	for _, d := range DalRotationPlan {
+		if d.LunchPulse == d.DinnerPulse {
+			t.Errorf("same pulse lunch+dinner: %s", d.LunchPulse)
+		}
+		if d.Prep == "" || d.VitaminC == "" || d.Focus == "" {
+			t.Errorf("missing prep/vitamin C/focus: %+v", d)
+		}
+		used[d.LunchPulse] = true
+		used[d.DinnerPulse] = true
+	}
+	if len(used) != 8 {
+		t.Errorf("want all 8 pulses in rotation, got %d", len(used))
+	}
+	protein, iron, folate, shopping := DalRotationWeekTotals(30)
+	if protein != 13.7 || iron != 3.9 || folate != 60 {
+		t.Errorf("week avg = %.1fg protein %.1fmg iron >=%dug folate, want 13.7/3.9/60",
+			protein, iron, folate)
+	}
+	total := 0.0
+	for _, g := range shopping {
+		total += g
+	}
+	if total != 420 || shopping["Rajma (red)"] != 60 || shopping["Soya bean (whole)"] != 30 {
+		t.Errorf("shopping dry grams wrong: %v (total %.0f)", shopping, total)
+	}
+}
