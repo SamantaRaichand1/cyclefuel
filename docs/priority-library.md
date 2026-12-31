@@ -64,3 +64,20 @@ Rules in CycleFuel:
   (iron RDA 29mg/EAR 15, calcium 1000/800). Shipped as "Millets, honestly"
   Explore card (docs/millets.js + Go mirror). Sources: public summaries of
   NIN guidelines/IFCT/RDA cited in the card; books never copied.
+- **2026-12-31 (Day 2)** — Subjects 3 Pulses + 5 Greens (iron). IFCT 2017
+  pulses raw/100g (14 listed): masoor 322 kcal/24.4g protein/7.06mg iron,
+  moong dal 326/23.9/3.93, toor 331/21.7/3.9, chana dal 329/21.6/6.08 +
+  182µg folate, rajma 299/19.9/6.13 + 316µg folate, horse gram (kulthi)
+  330/21.7/8.76mg iron + 269mg calcium (group leader both), matki 309/19.8/
+  7.9, soya 381/35.6/8.29 + 19.8g fat; whole pulses beat split on fibre
+  (whole masoor 16.8 vs masoor dal 10.4g). Cooked plain boiled ~105–164
+  kcal/100g, ~7–9g protein/100g (USDA boiled, no fat) — raw ≠ cooked;
+  1 katori thick dal ≈30g dry ≈6–7g protein + tadka ~45 kcal/tsp.
+  ICMR-NIN 2024 iron per 100g raw by group: greens 8.07, nuts 6.58,
+  pulses 6.25, millets 3.20, cereals 2.73, fish 2.16, meat 1.49, milk 0.18mg
+  (greens fresh weight vs pulses dry — compare portions). Absorption:
+  vitamin C with meal, sprout/ferment, soak 6–12h + discard water +
+  pressure-cook soft (phytate), tea/coffee ≥1h from meals. Shipped as
+  "Dal & pulses, honestly" Explore card (docs/pulses.js + Go mirror).
+  Sources: NNWA IFCT 2017 pulses table; ICMR-NIN 2024 iron guidance via
+  public explainer; USDA boiled values via public dal-protein guide.

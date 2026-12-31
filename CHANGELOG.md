@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.3 — 2026-12-31
+- "Dal & pulses, honestly" Explore card (daily research Day 2): IFCT 2017 raw table for masoor/moong/toor/chana dal/rajma/horse gram (kulthi)/matki/soya with regional names + home dishes (sambar, rajma-chawal, hurali saaru, misal), 30g-dry katori portions (30g masoor ≈97 kcal, 7.3g protein, 2.1mg iron — not "24g protein" per bowl), cooked plain equivalents (~105–164 kcal/100g cooked vs 299–381 raw — raw ≠ cooked), My Plate 85g pulses raw/day, ICMR-NIN 2024 iron table (greens 8.07, pulses 6.25, milk 0.18 mg/100g raw) + absorption rules (vitamin C on plate, sprout/ferment/soak, tea/coffee ≥1 hour from meals). Go mirror + tests both sides; service-worker cache v13.
+
 ## v0.5.2 — 2026-12-30
 - "Millets, honestly" Explore card (daily research Day 1): IFCT 2017 raw table for ragi/bajra/jowar/samai/kodo with regional names + home dishes (ragi mudde, bajra khichdi, jowar bhakri, samai pongal), 30g/40g dry-flour portions (40g ragi ≈128 kcal, 146mg calcium), cooked equivalents (~119 kcal/100g cooked; 150g cooked ≈50–60g dry — raw ≠ cooked), ICMR-NIN 2024 My Plate refinements (vegetables 400g = 100g greens + 250g other + 50g roots; millets 30–40% of cereals raw; cereal:pulse 3:1; oil 20g sedentary women / 27g at 2,000 kcal; 200ml katori note). Go mirror + tests both sides; service-worker cache v12.
 
