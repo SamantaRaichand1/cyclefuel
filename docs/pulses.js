@@ -64,6 +64,125 @@ const CF_IRON_RULES = {
   blockers: ["Tea/coffee with or just after a meal binds plant iron — keep at least 1 hour away from main meals (ICMR-NIN 2024)"],
   womenIronRdaMg: 29, womenIronEarMg: 15, // RDA/EAR 2020, from Day 1
 };
+/* 7-day dal rotation planner (approved idea, 2026-12-31): folate stars
+   (rajma 316µg, chana 182µg /100g raw) alternate with iron leaders
+   (kulthi 8.76mg, matki 7.9mg, masoor 7.06mg) and gentle split dals
+   (moong/toor), so no single dal carries the week. Two servings a day;
+   portion is DRY grams per serving. Folate is null in IFCT for
+   kulthi/matki/soya, so folate totals are "at least" the known sum. */
+const CF_DAL_ROTATION = [
+  { lunch: { pulse: "Rajma (red)", dish: "Rajma-chawal + lemon-onion salad" },
+    dinner: { pulse: "Moong dal (split)", dish: "Moong dal + roti, ghee tadka" },
+    focus: "Folate star, gentle evening", prep: "Soak rajma overnight; pressure-cook fully soft",
+    vitC: "lemon on the salad" },
+  { lunch: { pulse: "Horse gram (kulthi)", dish: "Hurali saaru (Karnataka) + ragi mudde / rice" },
+    dinner: { pulse: "Toor / arhar dal", dish: "Sambar + rice, drumstick & vegetables" },
+    focus: "Iron + calcium leader day", prep: "Soak kulthi overnight, discard soak water",
+    vitC: "tomato in the sambar + guava after" },
+  { lunch: { pulse: "Chana dal", dish: "Cholar dal (Bengal) / chana dal usal + roti" },
+    dinner: { pulse: "Moth / matki", dish: "Sprouted matki usal + bhakri" },
+    focus: "Folate + fibre, sprouted iron", prep: "Start matki sprouting 1–2 days ahead",
+    vitC: "lemon + coriander-green-chilli chutney" },
+  { lunch: { pulse: "Masoor dal", dish: "Masoor dal tadka + jeera rice" },
+    dinner: { pulse: "Soya bean (whole)", dish: "Soya curry + roti (portion by dry grams)" },
+    focus: "Split-dal iron + protein outlier", prep: "Soak soya overnight; masoor needs no soak",
+    vitC: "amla chutney or orange with the meal" },
+  { lunch: { pulse: "Moong dal (split)", dish: "Pesarattu (Andhra) / moong dal + rice" },
+    dinner: { pulse: "Chana dal", dish: "Chana dal + methi roti" },
+    focus: "Light lunch, folate evening", prep: "No soak for split moong; chana dal 1 hour if time",
+    vitC: "ginger-lemon in the pesarattu batter plate" },
+  { lunch: { pulse: "Moth / matki", dish: "Misal (Maharashtra) — sprouted matki, farsan on top is the treat part" },
+    dinner: { pulse: "Rajma (red)", dish: "Rajma + rice, weekend style" },
+    focus: "Sprout day + folate again", prep: "Sprout matki ahead; soak rajma overnight",
+    vitC: "lemon wedge on misal + onion-tomato" },
+  { lunch: { pulse: "Horse gram (kulthi)", dish: "Kollu rasam (Tamil Nadu) + rice" },
+    dinner: { pulse: "Masoor dal", dish: "Masoor dal + roti, garlic tadka" },
+    focus: "Iron leaders close the week", prep: "Soak kulthi overnight; rasam is thin — count dry grams",
+    vitC: "tamarind-tomato rasam + pineapple/guava" },
+];
+const CF_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function cfPulseByName(name) { return CF_PULSES.find((p) => p.name === name); }
+/* Rotate the plan so it can start on any weekday (0 = Mon). Portion is
+   dry grams per serving; two servings a day. */
+function cfDalRotation(startWeekday, dryPerServing) {
+  const start = ((startWeekday || 0) % 7 + 7) % 7;
+  const dry = dryPerServing || CF_PULSE_PORTIONS.katoriDryG;
+  return CF_DAL_ROTATION.map((d, i) => {
+    const meals = [d.lunch, d.dinner].map((m) => ({
+      ...m, portion: cfPulsePortion(cfPulseByName(m.pulse), dry),
+    }));
+    const folateKnown = meals.reduce((s, m) =>
+      s + (m.portion.folate == null ? 0 : m.portion.folate), 0);
+    return { weekday: CF_WEEKDAYS[(start + i) % 7], ...d, meals,
+      dryGrams: dry * 2,
+      kcal: meals.reduce((s, m) => s + m.portion.kcal, 0),
+      protein: +(meals.reduce((s, m) => s + m.portion.protein, 0)).toFixed(1),
+      iron: +(meals.reduce((s, m) => s + m.portion.iron, 0)).toFixed(1),
+      folateKnown,
+      folateComplete: meals.every((m) => m.portion.folate != null) };
+  });
+}
+function cfDalRotationWeek(startWeekday, dryPerServing) {
+  const days = cfDalRotation(startWeekday, dryPerServing);
+  const dry = dryPerServing || CF_PULSE_PORTIONS.katoriDryG;
+  const shopping = {};
+  for (const d of days) for (const m of d.meals)
+    shopping[m.pulse] = (shopping[m.pulse] || 0) + dry;
+  const avg = (f) => +(days.reduce((s, d) => s + f(d), 0) / 7).toFixed(1);
+  return { days, shopping,
+    avgProtein: avg((d) => d.protein), avgIron: avg((d) => d.iron),
+    avgFolateKnown: Math.round(days.reduce((s, d) => s + d.folateKnown, 0) / 7) };
+}
+function cfRenderDalRotation(doc, startWeekday, dryPerServing) {
+  const el = (doc || document).getElementById("dal-rotation-out");
+  if (!el) return false;
+  const today = (new Date().getDay() + 6) % 7; // Mon = 0
+  const start = startWeekday == null ? today : startWeekday;
+  const dry = dryPerServing || CF_PULSE_PORTIONS.katoriDryG;
+  const week = cfDalRotationWeek(start, dry);
+  const dayOpts = CF_WEEKDAYS.map((w, i) =>
+    `<option value="${i}"${i === start ? " selected" : ""}>${w}</option>`).join("");
+  const portionOpts = [[25, "25g dry — lighter"], [30, "30g dry — 1 katori"],
+    [40, "40g dry — hearty"]].map(([v, label]) =>
+    `<option value="${v}"${v === dry ? " selected" : ""}>${label}</option>`).join("");
+  const rows = week.days.map((d) =>
+    `<tr><td><b>${d.weekday}</b></td>` +
+    `<td><b>${d.lunch.pulse}</b><br>${d.lunch.dish}</td>` +
+    `<td><b>${d.dinner.pulse}</b><br>${d.dinner.dish}</td>` +
+    `<td>${d.focus}<br><span class="muted">Prep: ${d.prep}. Vitamin C: ${d.vitC}.</span></td>` +
+    `<td>${d.dryGrams}g dry<br>${d.kcal} kcal<br>${d.protein}g protein<br>` +
+    `${d.iron}mg iron<br>${d.folateComplete ? "" : "≥"}${d.folateKnown}µg folate</td></tr>`
+  ).join("");
+  const shopping = Object.entries(week.shopping)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, g]) => `${name} ${g}g`).join(" · ");
+  el.innerHTML =
+    `<h3>🗓️ 7-day dal rotation planner</h3>` +
+    `<p class="muted">One dal all week misses nutrients: masoor is iron-rich but ` +
+    `folate-poor, rajma/chana carry folate, kulthi/matki carry iron + calcium. ` +
+    `This rotation pairs them across the week. Portions are <b>dry grams per ` +
+    `serving</b> (30g dry ≈ 150g cooked thick dal; thin sambar/rasam needs the ` +
+    `same dry grams for less dal per katori). Two servings a day at 30g = 60g ` +
+    `dry — the rest of the My Plate 85g/day comes from breakfast/snack pulses ` +
+    `(pesarattu, sprouts, roasted chana). Tadka oil is extra (~45 kcal/tsp).</p>` +
+    `<p><label>Start day <select id="dal-start" ` +
+    `onchange="cfRenderDalRotation(document,+this.value,+document.getElementById('dal-portion').value)">${dayOpts}</select></label> ` +
+    `<label>Portion <select id="dal-portion" ` +
+    `onchange="cfRenderDalRotation(document,+document.getElementById('dal-start').value,+this.value)">${portionOpts}</select></label></p>` +
+    `<div style="overflow-x:auto"><table><thead><tr><th>Day</th><th>Lunch</th>` +
+    `<th>Dinner</th><th>Focus + prep</th><th>Day total (dal only)</th></tr></thead>` +
+    `<tbody>${rows}</tbody></table></div>` +
+    `<p class="muted"><b>Week average from dal alone:</b> ${week.avgProtein}g protein, ` +
+    `${week.avgIron}mg iron, ≥${week.avgFolateKnown}µg folate a day ` +
+    `(≥ because IFCT folate is missing for kulthi/matki/soya — real folate is higher). ` +
+    `At 30g servings that is roughly a quarter of women's folate RDA (220µg) ` +
+    `and iron EAR (15mg; RDA 29mg) from dal alone, before greens, ` +
+    `cereals and everything else on the plate. Keep chai/coffee ≥1 hour from these meals.</p>` +
+    `<p class="muted"><b>Week's dal shopping (dry):</b> ${shopping}. ` +
+    `Swap any day's dal for a regional favourite — keep the pattern: a folate dal, ` +
+    `an iron dal and a gentle split dal across every 2–3 days.</p>`;
+  return true;
+}
 function cfPulsePortion(p, dryGrams) {
   const f = dryGrams / 100;
   return { dryGrams, kcal: Math.round(p.kcal * f),
@@ -111,14 +230,17 @@ function cfRenderPulses(doc) {
     `poorly unless you help it:</p><ul>` +
     CF_IRON_RULES.helpers.map((h) => `<li>${h}</li>`).join("") +
     CF_IRON_RULES.blockers.map((b) => `<li><b>Move the chai, don't give it up:</b> ${b}</li>`).join("") +
-    `</ul><p class="muted">Sources: IFCT 2017 raw pulse values; cooked plain ` +
+    `</ul><div id="dal-rotation-out"></div>` +
+    `<p class="muted">Sources: IFCT 2017 raw pulse values; cooked plain ` +
     `values USDA boiled pulses (no salt/fat); ICMR-NIN Dietary Guidelines 2024 ` +
     `iron table + absorption guidance; RDA/EAR 2020. General education, not ` +
     `anaemia treatment — low haemoglobin needs a doctor.</p>`;
+  cfRenderDalRotation(doc || document);
   return true;
 }
 if (typeof document !== "undefined")
   document.addEventListener("DOMContentLoaded", () => cfRenderPulses());
 if (typeof module !== "undefined" && module.exports)
   module.exports = { CF_PULSES, CF_PULSE_PORTIONS, CF_IRON_GROUPS,
-    CF_IRON_RULES, cfPulsePortion, cfRenderPulses };
+    CF_IRON_RULES, CF_DAL_ROTATION, CF_WEEKDAYS, cfPulsePortion,
+    cfDalRotation, cfDalRotationWeek, cfRenderDalRotation, cfRenderPulses };
