@@ -62,3 +62,27 @@ func GreenPortion(g Green, rawGrams float64) (kcal, calciumMg, folateUg int, pro
 		math.Round(g.Protein100*f*10) / 10, math.Round(g.Fibre100*f*10) / 10,
 		math.Round(g.Iron100Mg*f*10) / 10
 }
+
+// Bunch-to-katori visual (approved idea, 2027-01-01). IFCT 2017 lists raw
+// values only, so shrinkage is a typical kitchen range, not a per-green
+// cooked yield: roughly 100-200g raw leaves wilt to about one loosely
+// filled 200ml katori of cooked saag. Nutrients stay counted on raw grams.
+// Mirrors cfBunchToKatori in docs/greens.js.
+const (
+	KatoriMl            = 200
+	RawPerKatoriLowG    = 100 // loose saag fills a katori sooner
+	RawPerKatoriHighG   = 200 // tight-squeezed leaves pack down
+	BunchSliderMinRawG  = 50
+	BunchSliderMaxRawG  = 200
+	BunchSliderStepRawG = 10
+)
+
+// BunchToKatori converts a raw bunch weight to a cooked-katori range.
+func BunchToKatori(rawGrams float64) (clampedRaw, katorisLow, katorisHigh, katorisTypical float64, myPlateDayPct int) {
+	clampedRaw = math.Min(BunchSliderMaxRawG, math.Max(BunchSliderMinRawG, rawGrams))
+	katorisLow = clampedRaw / RawPerKatoriHighG
+	katorisHigh = clampedRaw / RawPerKatoriLowG
+	katorisTypical = (katorisLow + katorisHigh) / 2
+	myPlateDayPct = int(math.Round(clampedRaw / GreenMyPlateDayRawG * 100))
+	return
+}

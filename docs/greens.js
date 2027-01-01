@@ -72,6 +72,70 @@ function cfGreenPortion(g, rawGrams) {
     folate: g.folate == null ? null : Math.round(g.folate * f),
     vitC: g.vitC == null ? null : Math.round(g.vitC * f) };
 }
+/* Bunch-to-katori visual (approved idea, 2027-01-01). IFCT 2017 lists raw
+   values only — there is no per-green cooked-yield table in our sources, so
+   shrinkage is shown as a clearly-labelled TYPICAL kitchen range, never a
+   precise per-green number: roughly 100-200g raw leaves wilt to about one
+   loosely-filled 200ml katori of cooked saag (stems, water squeezed out,
+   and onion/tomato/dal added all move the fill). Nutrients stay counted on
+   the RAW grams above; cooking mainly removes volume (and some vitamin C /
+   folate), it does not create nutrients. */
+const CF_BUNCH_KATORI = { katoriMl: 200, rawPerKatoriLowG: 100,
+  rawPerKatoriHighG: 200, sliderMinG: 50, sliderMaxG: 200, sliderStepG: 10 };
+function cfBunchToKatori(rawGrams) {
+  const raw = Math.min(CF_BUNCH_KATORI.sliderMaxG,
+    Math.max(CF_BUNCH_KATORI.sliderMinG, rawGrams || 100));
+  const low = raw / CF_BUNCH_KATORI.rawPerKatoriHighG;   // tight-squeezed
+  const high = raw / CF_BUNCH_KATORI.rawPerKatoriLowG;   // loose saag
+  return { rawGrams: raw, katoriMl: CF_BUNCH_KATORI.katoriMl,
+    katorisLow: +low.toFixed(2), katorisHigh: +high.toFixed(2),
+    katorisTypical: +((low + high) / 2).toFixed(2),
+    myPlateDayPct: Math.round(raw / CF_GREEN_PORTIONS.myPlateDayRawG * 100) };
+}
+function cfFmtKatoris(n) {
+  return (Math.round(n * 100) / 100).toString().replace(/\.?0+$/, "");
+}
+function cfBunchVisualHtml(rawGrams) {
+  const b = cfBunchToKatori(rawGrams);
+  const leaves = "🥬".repeat(Math.max(3, Math.round(b.rawGrams / 20)));
+  const whole = Math.floor(b.katorisTypical);
+  const frac = b.katorisTypical - whole;
+  const bowls = [];
+  for (let i = 0; i < Math.max(1, whole + (frac > 0 ? 1 : 0)); i++) {
+    const fill = Math.round(Math.min(1, Math.max(0, b.katorisTypical - i)) * 100);
+    bowls.push(`<span style="display:inline-block;width:84px;height:46px;` +
+      `border:3px solid #888;border-top:none;border-radius:0 0 42px 42px;` +
+      `position:relative;overflow:hidden;vertical-align:bottom;margin:0 3px">` +
+      `<span style="position:absolute;left:0;right:0;bottom:0;height:${fill}%;` +
+      `background:#4caf50;opacity:.75"></span></span>`);
+  }
+  const dayNote = b.myPlateDayPct === 100
+    ? "That is the full My Plate greens day in one bunch."
+    : b.myPlateDayPct < 100
+      ? `That is ${b.myPlateDayPct}% of the 100g My Plate greens day.`
+      : `That is ${b.myPlateDayPct}% of the 100g My Plate greens day — share it or split across meals.`;
+  return `<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;` +
+    `margin:8px 0" aria-label="${b.rawGrams} grams raw greens shrink to about ` +
+    `${cfFmtKatoris(b.katorisLow)} to ${cfFmtKatoris(b.katorisHigh)} katoris cooked">` +
+    `<span style="font-size:${18 + Math.round(b.rawGrams / 10)}px;line-height:1.1;` +
+    `max-width:170px">${leaves}<br><b style="font-size:15px">${b.rawGrams}g raw bunch</b></span>` +
+    `<span style="font-size:26px" aria-hidden="true">➜ 🍳 ➜</span>` +
+    `<span>${bowls.join("")}<br><b>≈ ${cfFmtKatoris(b.katorisLow)}–` +
+    `${cfFmtKatoris(b.katorisHigh)} katori cooked</b> ` +
+    `<span class="muted">(200ml katori, loosely filled saag)</span></span></div>` +
+    `<p class="muted">${dayNote} Typical kitchen range, not an IFCT cooked-yield ` +
+    `figure: leaf type, stems, water squeezed out and onion/tomato/dal added ` +
+    `all change the fill (methi/palak wilt down hard; sarson saag with makki ` +
+    `roti is cooked long and dense; gongura usually disappears into pappu dal). ` +
+    `Count nutrients on the <b>raw grams</b> in the table above — the katori ` +
+    `just shows where the bunch went.</p>`;
+}
+function cfUpdateBunchVisual(doc, rawGrams) {
+  const el = (doc || document).getElementById("bunch-out");
+  if (!el) return false;
+  el.innerHTML = cfBunchVisualHtml(rawGrams);
+  return true;
+}
 function cfRenderGreens(doc, rawGrams) {
   const el = (doc || document).getElementById("greens-out");
   if (!el) return false;
@@ -101,6 +165,13 @@ function cfRenderGreens(doc, rawGrams) {
     `eating vegetables at the recommended level — this is the cheapest gap to close.</p>` +
     `<p><label>Portion <select id="greens-portion" ` +
     `onchange="cfRenderGreens(document,+this.value)">${opts}</select></label></p>` +
+    `<p><label><b>🥬 Bunch-to-katori visual</b> — slide the raw bunch: ` +
+    `<input type="range" id="bunch-slider" min="${CF_BUNCH_KATORI.sliderMinG}" ` +
+    `max="${CF_BUNCH_KATORI.sliderMaxG}" step="${CF_BUNCH_KATORI.sliderStepG}" ` +
+    `value="${Math.min(CF_BUNCH_KATORI.sliderMaxG, Math.max(CF_BUNCH_KATORI.sliderMinG, grams))}" ` +
+    `oninput="cfUpdateBunchVisual(document,+this.value)" ` +
+    `style="width:min(260px,70vw);vertical-align:middle"></label></p>` +
+    `<div id="bunch-out">${cfBunchVisualHtml(grams)}</div>` +
     `<div style="overflow-x:auto"><table><thead><tr><th>Green (regional home)</th>` +
     `<th>Per 100g RAW leaves (IFCT 2017)</th><th>Your portion: ${grams}g raw</th>` +
     `<th>Honest note</th></tr></thead><tbody>${rows}</tbody></table></div>` +
@@ -123,4 +194,5 @@ if (typeof document !== "undefined")
   document.addEventListener("DOMContentLoaded", () => cfRenderGreens());
 if (typeof module !== "undefined" && module.exports)
   module.exports = { CF_GREENS, CF_GREEN_PORTIONS, CF_GREEN_RULES,
-    cfGreenPortion, cfRenderGreens };
+    CF_BUNCH_KATORI, cfGreenPortion, cfBunchToKatori, cfBunchVisualHtml,
+    cfUpdateBunchVisual, cfRenderGreens };
