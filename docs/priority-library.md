@@ -81,3 +81,19 @@ Rules in CycleFuel:
   "Dal & pulses, honestly" Explore card (docs/pulses.js + Go mirror).
   Sources: NNWA IFCT 2017 pulses table; ICMR-NIN 2024 iron guidance via
   public explainer; USDA boiled values via public dal-protein guide.
+- **2027-01-01 (Day 3)** — Subjects 4 Vegetables + 5 Greens. IFCT 2017
+  green leafy vegetables raw/100g (26 greens): gongura iron leader
+  7.65mg, agathi calcium 901mg + protein 8.0g + vit C 121mg, methi
+  5.69mg iron/274mg calcium/75µg folate/58mg vit C/9,245µg beta-carotene/
+  34mg oxalate, chaulai 4.64/330/70/84, drumstick leaves 4.56/314/43/108
+  + 6.4g protein + 17,542µg beta-carotene, palak 2.95/82/142/30 + 592mg
+  oxalate (folate star, not a calcium food), sarson 2.84/191/110/60,
+  bathua 2.66/211. Greens shrink cooked — count raw bunch; brief cook,
+  lid, little water, keep liquid (vit C/folate loss), fat for
+  beta-carotene, lemon for iron. What India Eats (ICMR-NIN, Hemalatha):
+  only 8.8% rural / 17% urban adults meet vegetable recommendation;
+  greens target doubled 50g (2011) → 100g/day (2024) inside 400g veg.
+  Shipped as "Greens, honestly" Explore card (docs/greens.js + Go mirror).
+  Sources: NNWA IFCT 2017 greens table; IFCT folate/vit C/beta-carotene/
+  oxalate via public IFCT summaries; What India Eats report (NIN);
+  2011→2024 guideline comparison (Indian J Community Med).

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.5 — 2027-01-01
+- "Greens, honestly" Explore card (daily research Day 3): IFCT 2017 raw table for methi/chaulai/drumstick leaves/palak/sarson/gongura/agathi/bathua with regional names + home dishes (sarson da saag, gongura pappu, agathi keerai, bathua raita), portion picker by RAW bunch weight (50g handful / 100g My Plate day / 150g hearty — greens shrink in the pan, opposite trap to dal), leaders honestly split (gongura iron 7.65mg, agathi calcium 901mg, palak folate 142µg but only 82mg calcium + 592mg oxalate vs methi 5.69mg iron + 34mg oxalate), brief-cook/keep-liquid/fat-for-beta-carotene/lemon-for-iron rules, What India Eats gap (only 8.8% rural / 17% urban adults meet the vegetable recommendation; greens doubled 50g→100g in 2024 guidelines). Go mirror + tests both sides; service-worker cache v15.
+
 ## v0.5.4 — 2026-12-31
 - 7-day dal rotation planner (approved idea) inside the "Dal & pulses, honestly" Explore card: folate stars (rajma-chawal, cholar dal) alternate with iron leaders (hurali saaru/kollu rasam kulthi, sprouted matki misal/usal, masoor tadka) and gentle split dals (moong pesarattu, toor sambar), all 8 pulses across the week, never the same dal lunch+dinner. Start-day picker (defaults to today) + portion picker (25g/30g/40g dry per serving, two servings/day), per-day totals from dal alone (60g dry/day at standard portion ≈13.7g protein, 3.9mg iron, ≥60µg folate average — folate is a lower bound where IFCT is missing), soak/sprout prep + vitamin-C pairing per day, week's dry shopping list (420g at 30g servings), chai-gap reminder. Honest raw-vs-cooked counting throughout (thin sambar/rasam counted by dry grams). Go mirror + tests both sides; service-worker cache v14.
 
