@@ -34,3 +34,20 @@ func TestGreensHonestly(t *testing.T) {
 		t.Errorf("My Plate greens/vegetables changed")
 	}
 }
+
+func TestBunchToKatori(t *testing.T) {
+	raw, low, high, typical, pct := BunchToKatori(100)
+	if raw != 100 || low != 0.5 || high != 1 || typical != 0.75 || pct != 100 {
+		t.Errorf("100g bunch: raw %.0f low %.2f high %.2f typical %.2f pct %d, want 100/0.5/1/0.75/100",
+			raw, low, high, typical, pct)
+	}
+	if _, low, high, _, pct := BunchToKatori(200); low != 1 || high != 2 || pct != 200 {
+		t.Errorf("200g bunch: low %.2f high %.2f pct %d, want 1/2/200", low, high, pct)
+	}
+	if raw, _, _, _, _ := BunchToKatori(999); raw != BunchSliderMaxRawG {
+		t.Errorf("slider should clamp to %dg, got %.0f", BunchSliderMaxRawG, raw)
+	}
+	if KatoriMl != 200 {
+		t.Errorf("katori standard changed: %dml", KatoriMl)
+	}
+}

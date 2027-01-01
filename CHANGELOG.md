@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.6 — 2027-01-01
+- Bunch-to-katori visual (approved idea) inside the "Greens, honestly" Explore card: slide the raw bunch 50–200g and watch the leaf pile shrink into cooked katoris (200ml katori, loosely filled saag) — 100g raw ≈ ½–1 katori cooked, labelled as the full My Plate greens day. Honest range, not a precise figure: IFCT 2017 lists raw values only and no per-green cooked-yield table is in our sources, so shrinkage is a clearly-labelled typical kitchen range (roughly 100–200g raw per katori; leaf type, stems, water squeezed out and onion/tomato/dal added move the fill — sarson saag dense, gongura disappears into pappu). Nutrients stay counted on raw grams. Go mirror (`BunchToKatori`) + tests both sides; service-worker cache v16.
+
 ## v0.5.5 — 2027-01-01
 - "Greens, honestly" Explore card (daily research Day 3): IFCT 2017 raw table for methi/chaulai/drumstick leaves/palak/sarson/gongura/agathi/bathua with regional names + home dishes (sarson da saag, gongura pappu, agathi keerai, bathua raita), portion picker by RAW bunch weight (50g handful / 100g My Plate day / 150g hearty — greens shrink in the pan, opposite trap to dal), leaders honestly split (gongura iron 7.65mg, agathi calcium 901mg, palak folate 142µg but only 82mg calcium + 592mg oxalate vs methi 5.69mg iron + 34mg oxalate), brief-cook/keep-liquid/fat-for-beta-carotene/lemon-for-iron rules, What India Eats gap (only 8.8% rural / 17% urban adults meet the vegetable recommendation; greens doubled 50g→100g in 2024 guidelines). Go mirror + tests both sides; service-worker cache v15.
 
