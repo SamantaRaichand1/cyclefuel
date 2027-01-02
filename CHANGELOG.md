@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.8 — 2027-01-02
+- Vitamin-C-with-dal pairing nudge (approved idea) on meal cards: when a meal (today's cards and the 7-day chart) contains dal/pulses — detected by regional names (rajma, sambar, hurali/kollu, matki usal, pesarattu, gongura pappu…; "dalia" does not count) — the card shows an iron-helper note: squeeze ½ lemon (nimbu) over the dal/sprouts, or eat 50g guava (amrood, ~107mg vitamin C) / 30g amla (आंवला, ~76mg) with or just after the meal, against a woman's 65mg/day RDA (IFCT 2017 raw values from Day 4; lemon carries no invented mg figure), plus chai/coffee ≥1 hour away (ICMR-NIN 2024). If a strong vitamin C food is already on the plate, the card confirms the pairing instead of nagging; tomato/onion salad alone still triggers the nudge. Go mirror (`VitCNudgeKind`) + tests both sides; service-worker cache v18.
+
 ## v0.5.7 — 2027-01-02
 - "Fruits, honestly" Explore card (daily research Day 4): IFCT 2017 raw edible table for amla/guava/papaya/orange-mosambi/mango/banana/chikoo/pomegranate with regional names + home uses (amla rasam, guava chaat, anar dana), portion picker (50g small / 100g My Plate day / 150g hearty katori) showing vitamin C as % of a woman's 65mg RDA (100g guava = 329%, 150g papaya ≈ 100%), leaders honestly split (amla vitamin C 252mg, guava 214mg + 8.6g fibre, chikoo fibre 9.6g, banana energy 105 kcal but vitamin C only 4.8mg, pomegranate iron myth 0.31mg), fresh ≠ dried ≠ juice (raisins 306 / dried apricot 316 / dates 320 kcal per 100g vs fresh 24-105; ICMR-NIN juice cap 100-150g fruit, prefer whole), reported ~20g/day average intake vs 100g My Plate. Go mirror + tests both sides; service-worker cache v17.
 
