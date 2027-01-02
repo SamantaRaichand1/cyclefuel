@@ -479,6 +479,7 @@ if (typeof document !== "undefined"){
       <ul>${m.items.map(i => "<li>" + esc(i) + "</li>").join("")}</ul>
       ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)}. Gives you: ${esc(m.dish.nutrients)}.</p>`:""}
       <div class="qty"><b>⚖️ Quantity (${esc(goal)}):</b> ${esc(m.quantity||"")}</div>
+      ${typeof cfVitCNudge === "function" ? cfVitCNudge(m) : ""}
       ${m.healthLabel?`<div class="warn">${esc(m.healthLabel)}${m.healthierSwap?"<br>"+esc(m.healthierSwap):""}</div>`:""}
       <details class="more"><summary>Why this meal? nutrients · portions · cycle</summary>
       <p class="muted">${esc(m.why)}</p>
@@ -524,6 +525,7 @@ if (typeof document !== "undefined"){
       ${d.meals.map(m=>`<details class="more"><summary>${MEAL_ICON[m.name]||"🍽️"} ${esc(m.name)} — ${esc(m.items[0])} <span class="muted">(${m.calories} kcal)</span></summary>
         ${m.dish?`<p class="muted">👩‍🍳 <b>${esc(m.dish.name)} · ${esc(m.dish.native)}</b> — ${esc(m.dish.how)} · gives: ${esc(m.dish.nutrients)}</p>`:""}
         <div class="qty"><b>⚖️ Quantity:</b> ${esc(m.quantity||"")}</div>
+        ${typeof cfVitCNudge === "function" ? cfVitCNudge(m) : ""}
         ${m.healthLabel?`<p class="muted">${esc(m.healthLabel)} ${esc(m.healthierSwap||"")}</p>`:""}
         <p class="muted">${m.proteinG}g protein · ${m.carbsG}g carbs · ${esc(m.nutrients.join(" · "))}</p>${mealActions(m, d.day - 1)}</details>`).join("")}
       </div>`).join("")}
