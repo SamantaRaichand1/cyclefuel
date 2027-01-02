@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.5.7 — 2027-01-02
+- "Fruits, honestly" Explore card (daily research Day 4): IFCT 2017 raw edible table for amla/guava/papaya/orange-mosambi/mango/banana/chikoo/pomegranate with regional names + home uses (amla rasam, guava chaat, anar dana), portion picker (50g small / 100g My Plate day / 150g hearty katori) showing vitamin C as % of a woman's 65mg RDA (100g guava = 329%, 150g papaya ≈ 100%), leaders honestly split (amla vitamin C 252mg, guava 214mg + 8.6g fibre, chikoo fibre 9.6g, banana energy 105 kcal but vitamin C only 4.8mg, pomegranate iron myth 0.31mg), fresh ≠ dried ≠ juice (raisins 306 / dried apricot 316 / dates 320 kcal per 100g vs fresh 24-105; ICMR-NIN juice cap 100-150g fruit, prefer whole), reported ~20g/day average intake vs 100g My Plate. Go mirror + tests both sides; service-worker cache v17.
+
 ## v0.5.6 — 2027-01-01
 - Bunch-to-katori visual (approved idea) inside the "Greens, honestly" Explore card: slide the raw bunch 50–200g and watch the leaf pile shrink into cooked katoris (200ml katori, loosely filled saag) — 100g raw ≈ ½–1 katori cooked, labelled as the full My Plate greens day. Honest range, not a precise figure: IFCT 2017 lists raw values only and no per-green cooked-yield table is in our sources, so shrinkage is a clearly-labelled typical kitchen range (roughly 100–200g raw per katori; leaf type, stems, water squeezed out and onion/tomato/dal added move the fill — sarson saag dense, gongura disappears into pappu). Nutrients stay counted on raw grams. Go mirror (`BunchToKatori`) + tests both sides; service-worker cache v16.
 

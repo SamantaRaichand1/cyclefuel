@@ -97,3 +97,18 @@ Rules in CycleFuel:
   Sources: NNWA IFCT 2017 greens table; IFCT folate/vit C/beta-carotene/
   oxalate via public IFCT summaries; What India Eats report (NIN);
   2011→2024 guideline comparison (Indian J Community Med).
+- **2027-01-02 (Day 4)** — Subject 6 Fruits. IFCT 2017 fruits raw edible
+  /100g (44 fruits): amla 24 kcal/7.8g fibre/252mg vit C (group leader),
+  guava 32/8.6/214, papaya 24/2.8/43.1 + 694µg beta-carotene, orange
+  37/1.3/42.7 (mosambi 27/47), mango 42/1.9/33 + ~1,168µg beta-carotene,
+  banana 105/1.9/4.8 (energy leader, vit C poor), chikoo 73/9.6g fibre
+  (fibre leader), pomegranate 55/0.31mg iron (not an iron food). Fresh
+  20-105 kcal/100g vs dried raisins 306/dried apricot 316/dates 320 —
+  fresh ≠ dried; juice loses fibre, ICMR-NIN 2024: 100g fresh fruit/day
+  My Plate, prefer whole, occasional juice from ≤100-150g fruit, packaged
+  juice = sugary drink. Women vit C RDA 65mg (2020) — 100g guava = 329%,
+  150g papaya ≈ 100%. Reported average intake ~20g/day (GBD diet analysis,
+  Lancet Public Health Dec 2026, via reports) vs 100g plate. Shipped as
+  "Fruits, honestly" Explore card (docs/fruits.js + Go mirror). Sources:
+  NNWA IFCT 2017 fruits table; ICMR-NIN 2024 fruit/juice guidance via
+  public explainers; RDA/EAR 2020 vit C.
